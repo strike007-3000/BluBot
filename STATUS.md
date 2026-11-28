@@ -4,10 +4,10 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-11-28 | 🔍 Night Reflection (llama.cpp CUDA grid dimension fix) |
+| **Broadcaster** | Operational | 2026-11-28 | 🔍 Evening Synthesis (Intercept) (Code-driven AI illustrations vs dedicated image models) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
-**Engagement (7d):** 13 posts · 8 likes · 0 reposts · 8 replies  
-Top: Cut self-hosted LLM cost and latency with the distributed KV (1❤ 0🔁 5💬)
+**Engagement (7d):** 13 posts · 7 likes · 0 reposts · 3 replies  
+Top: How to build and maintain an agentic evaluation (4❤ 0🔁 2💬)
 <!-- ENGAGEMENT:END -->
