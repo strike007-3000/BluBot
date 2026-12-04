@@ -155,7 +155,7 @@ Before publishing, the bot sends the draft and image card to your chat as one au
 | :--- | :--- |
 | `🔵 Bluesky` `🧵 Threads` `🐘 Mastodon` | Switch the preview tab in place |
 | `📋 Show All` / `📑 Show Tabs` | Toggle between one tab and all three drafts |
-| `✨ Remix <platform>` / `✨ Remix All` | Reply with an instruction ("make it punchier"); Gemini rewrites the active tab (or all) with link-safe truncation |
+| `✨ Remix <platform>` / `✨ Remix All` | Reply with an instruction ("make it punchier"); Gemini rewrites the active tab (or all) with link-safe truncation, using the story source (`/news` facts or the lead article text) so "elaborate" adds real detail |
 | `🏷 Source tag: ON/OFF` | Shown only when the source has a verified account (see [Source tags](#source-tags)) |
 | `✅ Approve` / `❌ Reject` | Publish / abort the run |
 | `🔄 New Post (skip story)` | Marks the lead story as seen and re-runs for the next-best story (max 3 per run; hidden for `/topic` and `/news` drafts and on the last retry); Reject does not skip the story |
@@ -176,7 +176,7 @@ Commands are read when a run starts, from messages up to 15 minutes old (so send
 | Command | Description |
 | :--- | :--- |
 | `/topic <keyword>` / `/curate <keyword>` | Curate and broadcast a post on a topic. Matching articles in the live feeds ground the post (original links and facts); with no match it falls back to raw synthesis |
-| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and states your headline as fact using only the headline plus the URL's fetched title/description (no invented specs, numbers, dates, or quotes). The URL becomes the lead link and the ledger source is its host ("Manual news" if linkless). Not swallowed by the Friday roundup. Missing headline or non-public URL returns a usage hint |
+| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and states your headline as fact using only the headline plus the URL's fetched title, description and article text (no invented specs, numbers, dates, or quotes). The URL becomes the lead link and the ledger source is its host ("Manual news" if linkless). Missing headline or non-public URL returns a usage hint |
 | `/brief <keyword>` | 7-day executive briefing delivered to Telegram (see [Grounded briefings](#grounded-briefings-brief-topic)) |
 | `/watch <topic>` / `/unwatch <topic>` / `/watches` | Add, remove (exact match, case-insensitive), or list watchlist topics |
 | `/threads_refreshed [YYYY-MM-DD]` | Record the Threads token refresh date (see below) |
@@ -244,12 +244,6 @@ Per-platform toggles (see the table in [Overview](#platform-targets-and-limits))
 
 ### Breaking-news lane
 `breaking_news.yml` is triggered every 2 hours by cron-job.org (a POST to the workflow's `dispatches` API; GitHub's own schedule was unreliable) with `BREAKING_ONLY=true`. It scans all candidates and posts the best story that is under 6 hours old and either scores ≥ 40 or is covered by 3+ sources (the chosen story becomes the lead), with a 3-hour cooldown after any post and at most one breaking post per rolling 24 hours (scheduled slots are unaffected). Otherwise it exits before synthesis (no Gemini calls, no Telegram prompt). A qualifying post skips Telegram approval (the final post is still pushed to Telegram) and is abandoned if synthesis picks a different lead than the one that qualified. The archive shows a Breaking badge and filter. Tunables: `BREAKING_MIN_SCORE`, `BREAKING_MAX_AGE_HOURS`, `BREAKING_COOLDOWN_HOURS`.
-
-### Friday roundup
-Scheduled Friday evening runs (18:17 UTC) publish a weekly digest instead of a single story (also `--roundup` / `FORCE_ROUNDUP=true`).
-- **Stories**: ledger entries with `kind == "post"` in the current ISO week, ranked by live Bluesky engagement (likes + reposts + replies + quotes, fetched unauthenticated from the public AppView), falling back to recency; up to 5.
-- **Format**: deterministic, no AI: `This week in AI (YYYY-Www)` then numbered `Title\nURL` paragraphs, up to 6 thread parts. Pre-broadcast verification confirms every selected URL survives platform chunking.
-- **Decision**: roundup already reserved or published for the week → skip the run; 0 eligible stories → normal Friday post; 1–5 → publish the roundup.
 
 ### Bluesky source receipts
 With `ENABLE_SOURCE_RECEIPTS_BSKY=true` (default `false`), a corroborated Bluesky post gets a best-effort reply listing up to two aligned source links. It runs only after the root post is durably settled and never affects broadcast success.
@@ -367,7 +361,6 @@ Add secrets to the GitHub `production` environment (see [CI secrets](#ci-secrets
 | `ENABLE_SOURCE_RECEIPTS_BSKY` | Bluesky corroboration receipts after durable settlement (default `false`) |
 | `STORY_UPDATE_DETECTION_ENABLED` | Story continuity detection and threaded updates (default `false`) |
 | `BREAKING_MIN_SCORE` / `BREAKING_MAX_AGE_HOURS` / `BREAKING_COOLDOWN_HOURS` | Breaking-lane thresholds (default `40` / `6` / `3`) |
-| `FORCE_ROUNDUP` | Force the Friday roundup (also `bot.py --roundup`) |
 
 The typed `Settings` singleton (`src/settings.py`) reads all of these; `DRY_RUN` injects mock credentials so synthesis can be checked with only AI keys.
 
@@ -395,7 +388,7 @@ Releases require a `CHANGELOG.md` entry whose line contains `v<VERSION>`.
 `scripts/update_config_keywords.py` (run by `weekly_config_update.yml`) fetches recent headlines and asks Gemini for the top 10 momentum products and top 12 high-signal keywords. It also lists hosts cited by 2+ practitioner feeds (excluding registered sources and big platforms) as "Cited domains" in the PR body (`pr_body.md`); nothing is added automatically, and a human decides whether to register a feed. The workflow updates the `automated/config-update` branch with `REPO_TOKEN` (so required CI and CodeQL checks run) and refreshes an existing PR with `gh pr edit`.
 
 ### Weekly LinkedIn draft
-`linkedin_weekly.py` shortlists three of the week's published stories in Telegram, drafts one LinkedIn post in the owner's voice with an optional personal take, verifies it against the source (rules, numbers, claims), and delivers it for manual posting. **Nothing is posted to LinkedIn.** It has one Telegram budget (`LINKEDIN_TELEGRAM_TIMEOUT_MINUTES`, default 10); a timeout auto-drafts the first story, labelled unreviewed. It is independent of the daily bot and the Friday roundup.
+`linkedin_weekly.py` shortlists three of the week's published stories in Telegram, drafts one LinkedIn post in the owner's voice with an optional personal take, verifies it against the source (rules, numbers, claims), and delivers it for manual posting. **Nothing is posted to LinkedIn.** It has one Telegram budget (`LINKEDIN_TELEGRAM_TIMEOUT_MINUTES`, default 10); a timeout auto-drafts the first story, labelled unreviewed. It is independent of the daily bot.
 
 ### Local diagnostics
 ```bash

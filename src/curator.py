@@ -1913,11 +1913,17 @@ async def summarize_update(
     return fallback_drafts.bluesky, c_link, p_topic, False, "UPDATE", fallback_drafts
 
 
+def _remix_source_block(source_text: str) -> str:
+    """Source facts for remix prompts, so 'elaborate' can add detail without inventing it."""
+    text = (source_text or "").strip()[:6000]
+    return f"Source Material (only add facts found here):\n\"\"\"\n{text}\n\"\"\"\n\n" if text else ""
+
 async def remix_platform_draft(
     genai_client,
     current_text: str,
     instruction: str,
-    platform_name: str
+    platform_name: str,
+    source_text: str = ""
 ) -> Tuple[bool, str]:
     """
     Rewrites a single platform draft using Gemini based on user instruction.
@@ -1930,6 +1936,7 @@ async def remix_platform_draft(
     prompt = (
         f"You are an expert social media editor for {platform_name}.\n"
         f"Current Draft:\n\"\"\"\n{current_text}\n\"\"\"\n\n"
+        f"{_remix_source_block(source_text)}"
         f"User Edit Instruction:\n{instruction}\n\n"
         "Requirements:\n"
         "1. Apply the instruction directly to improve the draft.\n"
@@ -1973,7 +1980,8 @@ async def remix_platform_draft(
 async def remix_all_drafts(
     genai_client,
     current_drafts: "PlatformDrafts",
-    instruction: str
+    instruction: str,
+    source_text: str = ""
 ) -> Tuple[bool, "PlatformDrafts"]:
     """
     Rewrites all platform drafts using Gemini structured JSON output based on user instruction.
@@ -1989,6 +1997,7 @@ async def remix_all_drafts(
         f"- Bluesky: {current_drafts.bluesky}\n"
         f"- Threads: {current_drafts.threads}\n"
         f"- Mastodon: {current_drafts.mastodon}\n\n"
+        f"{_remix_source_block(source_text)}"
         f"User Edit Instruction for All Platforms:\n{instruction}\n\n"
         "Return valid JSON containing the revised posts for all three targets:\n"
         "```json\n"

@@ -25,7 +25,6 @@ class Settings:
     # Modes & Flags
     is_dry_run: bool = False
     is_ci: bool = False
-    force_roundup: bool = False
     # Breaking-news lane: a periodic run that posts only an unusually strong, fresh story.
     breaking_only: bool = False
     breaking_min_score: float = 40.0
@@ -111,7 +110,6 @@ class Settings:
             "threads_user_id": os.getenv("THREADS_USER_ID"),
             "is_dry_run": is_dry_run,
             "is_ci": is_ci,
-            "force_roundup": os.getenv("FORCE_ROUNDUP", "false").lower() == "true",
             "breaking_only": os.getenv("BREAKING_ONLY", "false").lower() == "true",
             "breaking_min_score": float(os.getenv("BREAKING_MIN_SCORE", "40")),
             "breaking_max_age_hours": float(os.getenv("BREAKING_MAX_AGE_HOURS", "6")),

@@ -448,6 +448,7 @@ def _new_post_setup(mocker):
     mocker.patch("bot.settle_persistence_stage", new_callable=AsyncMock, return_value={"published_posts": []})
     mocker.patch("src.engagement.update_engagement_report", new_callable=AsyncMock)
     mocker.patch("bot.interaction_stage", new_callable=AsyncMock)
+    mocker.patch("src.linkedin_draft.fetch_source_text", new_callable=AsyncMock, return_value="Full article body")
     return drafts, save, broadcast
 
 @pytest.mark.asyncio
@@ -843,6 +844,30 @@ def test_status_dashboard_topic_cannot_break_table(tmp_path, monkeypatch):
     assert len(out) == 1
     assert out[0].replace("\\|", "").count("|") == 5  # only the 5 cell borders stay unescaped
     assert "\\|" in out[0]
+
+@pytest.mark.asyncio
+async def test_scheduled_friday_evening_run_posts_normally(mocker):
+    """Friday roundup removed: the 18:17 UTC Friday slot publishes a normal story and handles mentions."""
+    import bot
+    from datetime import datetime as real_dt, timezone as tz
+    drafts, _, broadcast = _new_post_setup(mocker)
+    object.__setattr__(settings, "is_ci", True)
+    object.__setattr__(settings, "github_event", "schedule")
+    object.__setattr__(settings, "enable_interactions", True)
+
+    class FridayEvening(real_dt):
+        @classmethod
+        def now(cls, tz_=None):
+            return real_dt(2026, 12, 4, 18, 17, tzinfo=tz.utc)
+    mocker.patch("bot.datetime", FridayEvening)
+    send = mocker.patch("bot.send_draft_for_approval", new_callable=AsyncMock, return_value=(drafts, None))
+
+    await bot.main()
+
+    send.assert_called_once()
+    assert "Full article body" in send.call_args.kwargs["source_text"]  # scheduled remix gets the lead article
+    broadcast.assert_called_once()
+    bot.interaction_stage.assert_called_once()
 
 @pytest.mark.asyncio
 async def test_new_post_hidden_for_user_requested_topic(mocker):

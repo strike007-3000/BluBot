@@ -83,7 +83,6 @@ See [STATUS.md](STATUS.md) for live telemetry and broadcaster status.
     - **Writing-Style Rotation**: Least-Recently-Used (LRU) selection across 4 content structures: strategic shift, practical workflow, risk/verification, and enterprise ROI.
     - **Curated Source Network**: **51 RSS feeds plus four API sources** (Hugging Face Trending, GitHub Fast-Rising Repositories, Hugging Face Daily Papers, and Hacker News) across 8 tiers, with API sources excluded from RSS health tracking.
     - **Bluesky Source Receipts**: Optionally replies to corroborated Bluesky posts with up to two aligned source links, only after the root publication has been durably settled.
-    - **Friday Evening Roundup**: Automatically replaces the scheduled Friday 18:17 UTC broadcast with a weekly digest summarizing the top 1–5 stories published during the ISO week, ranked by live Bluesky engagement and threaded with exact URL preservation. Skips if already published or reserved, and falls back to normal curation if zero eligible stories are found. Can be triggered manually with `--roundup`.
 
 
 ## 🛠️ Setup Instructions
@@ -201,7 +200,7 @@ BluBot implements a **Gist-Authoritative 3-Tier Persistence** system to reduce s
 | :--- | :--- |
 | `/topic <keyword>` | Curate and broadcast a post on a specific topic, grounded against live RSS feeds |
 | `/curate <keyword>` | Alias for `/topic` |
-| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and drafts as fact from your headline plus the fetched page title/description (URL must be public http(s)). Becomes the lead link; the ledger source is the URL host |
+| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and drafts as fact from your headline plus the fetched page title, description and article text (URL must be public http(s)). Becomes the lead link; the ledger source is the URL host |
 | `/watch <keyword>` | Add a topic to your persistent watchlist (max 10). Watched topics receive a bounded `+3` to `+8` scoring boost during curation |
 | `/unwatch <keyword>` | Remove a topic from your watchlist |
 | `/watches` | List all active watchlist topics |
