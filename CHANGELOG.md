@@ -1,6 +1,8 @@
 # Changelog
 
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
+- **v3.45.0**: **Friday roundup removed**.
+  - The Friday 18:17 UTC run is now a normal news post (with mention replies). `--roundup` and `FORCE_ROUNDUP` are gone. Past roundups stay labelled in the archive.
 - **v3.44.3**: **External breaking-news trigger**.
   - `breaking_news.yml` no longer has a GitHub `schedule:`; cron-job.org triggers it every 2 hours via the `workflow_dispatch` API. The daily post keeps GitHub's schedule.
 - **v3.44.2**: **Breaking lane selection**.

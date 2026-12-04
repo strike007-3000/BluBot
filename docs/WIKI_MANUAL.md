@@ -245,12 +245,6 @@ Per-platform toggles (see the table in [Overview](#platform-targets-and-limits))
 ### Breaking-news lane
 `breaking_news.yml` is triggered every 2 hours by cron-job.org (a POST to the workflow's `dispatches` API; GitHub's own schedule was unreliable) with `BREAKING_ONLY=true`. It scans all candidates and posts the best story that is under 6 hours old and either scores ≥ 40 or is covered by 3+ sources (the chosen story becomes the lead), with a 3-hour cooldown after any post and at most one breaking post per rolling 24 hours (scheduled slots are unaffected). Otherwise it exits before synthesis (no Gemini calls, no Telegram prompt). A qualifying post skips Telegram approval (the final post is still pushed to Telegram) and is abandoned if synthesis picks a different lead than the one that qualified. The archive shows a Breaking badge and filter. Tunables: `BREAKING_MIN_SCORE`, `BREAKING_MAX_AGE_HOURS`, `BREAKING_COOLDOWN_HOURS`.
 
-### Friday roundup
-Scheduled Friday evening runs (18:17 UTC) publish a weekly digest instead of a single story (also `--roundup` / `FORCE_ROUNDUP=true`).
-- **Stories**: ledger entries with `kind == "post"` in the current ISO week, ranked by live Bluesky engagement (likes + reposts + replies + quotes, fetched unauthenticated from the public AppView), falling back to recency; up to 5.
-- **Format**: deterministic, no AI: `This week in AI (YYYY-Www)` then numbered `Title\nURL` paragraphs, up to 6 thread parts. Pre-broadcast verification confirms every selected URL survives platform chunking.
-- **Decision**: roundup already reserved or published for the week → skip the run; 0 eligible stories → normal Friday post; 1–5 → publish the roundup.
-
 ### Bluesky source receipts
 With `ENABLE_SOURCE_RECEIPTS_BSKY=true` (default `false`), a corroborated Bluesky post gets a best-effort reply listing up to two aligned source links. It runs only after the root post is durably settled and never affects broadcast success.
 
@@ -367,7 +361,6 @@ Add secrets to the GitHub `production` environment (see [CI secrets](#ci-secrets
 | `ENABLE_SOURCE_RECEIPTS_BSKY` | Bluesky corroboration receipts after durable settlement (default `false`) |
 | `STORY_UPDATE_DETECTION_ENABLED` | Story continuity detection and threaded updates (default `false`) |
 | `BREAKING_MIN_SCORE` / `BREAKING_MAX_AGE_HOURS` / `BREAKING_COOLDOWN_HOURS` | Breaking-lane thresholds (default `40` / `6` / `3`) |
-| `FORCE_ROUNDUP` | Force the Friday roundup (also `bot.py --roundup`) |
 
 The typed `Settings` singleton (`src/settings.py`) reads all of these; `DRY_RUN` injects mock credentials so synthesis can be checked with only AI keys.
 
