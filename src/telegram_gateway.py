@@ -241,7 +241,8 @@ async def send_draft_for_approval(
     receipt: str = "",
     pending: Optional[dict] = None,  # {"topic", "kind"} when the user supplied the topic: fail closed
     tag_source_id: Optional[str] = None,
-    new_post_ok: bool = True  # False when the story is user-requested (/topic, /news) or the retry budget is spent
+    new_post_ok: bool = True,  # False when the story is user-requested (/topic, /news) or the retry budget is spent
+    source_text: str = ""  # story facts so remix can add detail without inventing it
 ) -> Tuple[Optional[Any], Optional[MediaAsset]]:
     """
     Sends generated post drafts and image to Telegram for approval.
@@ -581,13 +582,13 @@ async def send_draft_for_approval(
                                 candidate_drafts = current_drafts
                                 if remix_target == "all" or instruction.startswith("/remix_all "):
                                     clean_inst = instruction.replace("/remix_all ", "", 1).strip() or instruction
-                                    remix_ok, new_drafts = await remix_all_drafts(genai_client, current_drafts, clean_inst)
+                                    remix_ok, new_drafts = await remix_all_drafts(genai_client, current_drafts, clean_inst, source_text=source_text)
                                     if remix_ok:
                                         candidate_drafts = new_drafts
                                 else:
                                     target_p = remix_target if remix_target in ("bluesky", "threads", "mastodon") else current_tab
                                     current_p_text = current_drafts.get(target_p)
-                                    remix_ok, remixed_text = await remix_platform_draft(genai_client, current_p_text, instruction, target_p.title())
+                                    remix_ok, remixed_text = await remix_platform_draft(genai_client, current_p_text, instruction, target_p.title(), source_text=source_text)
                                     if remix_ok:
                                         candidate_drafts = current_drafts.with_update(target_p, remixed_text)
 

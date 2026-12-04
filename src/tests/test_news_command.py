@@ -41,3 +41,25 @@ async def test_own_thread_parts_not_counted_as_replies():
 
     post = {"uri": "at://u", "replyCount": 2, "author": {"did": "me"}}
     assert await _external_replies(C(), post) == 1
+
+
+@pytest.mark.asyncio
+async def test_remix_prompts_include_source_text():
+    from unittest.mock import AsyncMock, MagicMock
+    from src.curator import remix_platform_draft, remix_all_drafts
+    from src.models import PlatformDrafts
+
+    client = MagicMock()
+    client.aio.models.generate_content = AsyncMock(return_value=MagicMock(
+        text='{"bluesky": "A longer remixed Bluesky draft", "threads": "A longer remixed Threads draft", "mastodon": "A longer remixed Mastodon draft"}'
+    ))
+    ok, _ = await remix_platform_draft(client, "Short draft text here", "Elaborate", "Bluesky", source_text="Exports to 2D and 3D")
+    assert ok
+    assert "Exports to 2D and 3D" in client.aio.models.generate_content.call_args.kwargs["contents"]
+
+    ok, _ = await remix_all_drafts(client, PlatformDrafts.from_single("Short draft text here"), "Elaborate", source_text="Built with game creators")
+    assert ok
+    assert "Built with game creators" in client.aio.models.generate_content.call_args.kwargs["contents"]
+    # No source: prompt stays as before
+    await remix_platform_draft(client, "Short draft text here", "Elaborate", "Bluesky")
+    assert "Source Material" not in client.aio.models.generate_content.call_args.kwargs["contents"]

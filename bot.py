@@ -1226,6 +1226,11 @@ async def main(_retry: int = 0):
                     facts += f"\nSource ({url}): {meta['title']}. {meta['description']}"
                 else:
                     SafeLogger.warn(f"News: could not fetch {url}; using headline only.")
+                from src.linkedin_draft import fetch_source_text
+                article = await fetch_source_text(client, url)
+                if article:
+                    facts += f"\nArticle text: {article}"
+                SafeLogger.info(f"News: full article {'fetched' if article else 'unavailable'} for {url}.")
             news = {"url": url, "facts": facts, "raw": raw_topic}
 
         if cmd_type == "brief":
@@ -1376,6 +1381,8 @@ async def main(_retry: int = 0):
             tag_art = next((a for a in curation.top_articles if normalize_url(a.link) == normalize_url(synthesis.lead_link or "")), None)
             tag_source_id = tag_art.source_id if tag_art else None
             initial_drafts = apply_tags(initial_drafts, tag_source_id)
+            lead_art = tag_art or (curation.top_articles[0] if curation.top_articles else None)
+            remix_source = news["facts"] if news else (f"{lead_art.title}. {lead_art.summary}" if lead_art else "")
             try:
                 final_drafts, final_media = await send_draft_for_approval(
                     tag_source_id=tag_source_id,
@@ -1387,6 +1394,7 @@ async def main(_retry: int = 0):
                     topic=synthesis.topic,
                     decision=decision,
                     new_post_ok=not telegram_topic and _retry < 3,
+                    source_text=remix_source,
                     receipt=format_score_receipt(curation.top_articles[0]) if curation.top_articles else ""
                 )
             except NewPostRequested:
