@@ -176,7 +176,7 @@ Commands are read when a run starts, from messages up to 15 minutes old (so send
 | Command | Description |
 | :--- | :--- |
 | `/topic <keyword>` / `/curate <keyword>` | Curate and broadcast a post on a topic. Matching articles in the live feeds ground the post (original links and facts); with no match it falls back to raw synthesis |
-| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and states your headline as fact using only the headline plus the URL's fetched title/description (no invented specs, numbers, dates, or quotes). The URL becomes the lead link and the ledger source is its host ("Manual news" if linkless). Not swallowed by the Friday roundup. Missing headline or non-public URL returns a usage hint |
+| `/news <headline> [public url]` | Report a **confirmed** event. Skips feed matching and states your headline as fact using only the headline plus the URL's fetched title, description and article text (no invented specs, numbers, dates, or quotes). The URL becomes the lead link and the ledger source is its host ("Manual news" if linkless). Missing headline or non-public URL returns a usage hint |
 | `/brief <keyword>` | 7-day executive briefing delivered to Telegram (see [Grounded briefings](#grounded-briefings-brief-topic)) |
 | `/watch <topic>` / `/unwatch <topic>` / `/watches` | Add, remove (exact match, case-insensitive), or list watchlist topics |
 | `/threads_refreshed [YYYY-MM-DD]` | Record the Threads token refresh date (see below) |
@@ -388,7 +388,7 @@ Releases require a `CHANGELOG.md` entry whose line contains `v<VERSION>`.
 `scripts/update_config_keywords.py` (run by `weekly_config_update.yml`) fetches recent headlines and asks Gemini for the top 10 momentum products and top 12 high-signal keywords. It also lists hosts cited by 2+ practitioner feeds (excluding registered sources and big platforms) as "Cited domains" in the PR body (`pr_body.md`); nothing is added automatically, and a human decides whether to register a feed. The workflow updates the `automated/config-update` branch with `REPO_TOKEN` (so required CI and CodeQL checks run) and refreshes an existing PR with `gh pr edit`.
 
 ### Weekly LinkedIn draft
-`linkedin_weekly.py` shortlists three of the week's published stories in Telegram, drafts one LinkedIn post in the owner's voice with an optional personal take, verifies it against the source (rules, numbers, claims), and delivers it for manual posting. **Nothing is posted to LinkedIn.** It has one Telegram budget (`LINKEDIN_TELEGRAM_TIMEOUT_MINUTES`, default 10); a timeout auto-drafts the first story, labelled unreviewed. It is independent of the daily bot and the Friday roundup.
+`linkedin_weekly.py` shortlists three of the week's published stories in Telegram, drafts one LinkedIn post in the owner's voice with an optional personal take, verifies it against the source (rules, numbers, claims), and delivers it for manual posting. **Nothing is posted to LinkedIn.** It has one Telegram budget (`LINKEDIN_TELEGRAM_TIMEOUT_MINUTES`, default 10); a timeout auto-drafts the first story, labelled unreviewed. It is independent of the daily bot.
 
 ### Local diagnostics
 ```bash

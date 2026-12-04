@@ -47,7 +47,7 @@ BluBot operates in a near-stateless environment. It does not run a persistent da
 * **`seen_interactions.json`**: Social media post/notification IDs of processed interactions, to prevent double-replies. No personal text is stored.
 * **`bluesky_session.txt`**: A Bluesky session token for session resumption, stored in your private repository.
 * **`pending_topic.json`**: A user-supplied `/topic`, `/curate` or `/news` request (including text sent during an active approval) awaiting the next run, deleted once consumed.
-* **`published_posts` ledger (in `seen_articles.json` / Gist)**: Public story URLs, titles, supporting links, platform post IDs and timestamps, capped at 500 entries; used for the public archive and Friday roundup.
+* **`published_posts` ledger (in `seen_articles.json` / Gist)**: Public story URLs, titles, supporting links, platform post IDs and timestamps, capped at 500 entries; used for the public archive.
 * **`broken_feeds.json`**: Health status of RSS feeds (URLs and failure counts). No personal data.
 
 All state files reside exclusively in your private repository or GitHub Gist and are never transmitted to the bot author.
