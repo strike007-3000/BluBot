@@ -1383,6 +1383,12 @@ async def main(_retry: int = 0):
             initial_drafts = apply_tags(initial_drafts, tag_source_id)
             lead_art = tag_art or (curation.top_articles[0] if curation.top_articles else None)
             remix_source = news["facts"] if news else (f"{lead_art.title}. {lead_art.summary}" if lead_art else "")
+            if not news and lead_art:
+                from src.linkedin_draft import fetch_source_text
+                # shortcut: re-fetches the article summarize_news already read; thread it through SynthesisResult if this gets slow
+                article = await fetch_source_text(client, lead_art.link)
+                if article:
+                    remix_source += f"\nArticle text: {article}"
             try:
                 final_drafts, final_media = await send_draft_for_approval(
                     tag_source_id=tag_source_id,

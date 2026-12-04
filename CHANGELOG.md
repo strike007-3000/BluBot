@@ -3,7 +3,7 @@
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
 - **v3.46.0**: **/news reads the full article; remix uses source facts**.
   - `/news <headline> <url>` now adds the article body (via `fetch_source_text`) to the facts, not just the page title and meta description.
-  - Remix (single platform and All) gets the story facts, so "elaborate" can add real detail instead of rewording.
+  - Remix (single platform and All) gets the story facts (`/news` facts, or the lead article text for scheduled posts), so "elaborate" can add real detail instead of rewording.
 - **v3.45.0**: **Friday roundup removed**.
   - The Friday 18:17 UTC run is now a normal news post (with mention replies). `--roundup` and `FORCE_ROUNDUP` are gone. Past roundups stay labelled in the archive.
 - **v3.44.3**: **External breaking-news trigger**.
