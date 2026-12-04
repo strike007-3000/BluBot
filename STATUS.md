@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-03 | 🔍 Afternoon Deep Dive (Intercept) (A fast, cost-effective frontier open-weights model for software engineering and agentic workflows) |
+| **Broadcaster** | Operational | 2026-12-04 | 🚀 Morning Intelligence (ForceCarpenterHearth/freellmapi-hub) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
