@@ -155,7 +155,7 @@ Before publishing, the bot sends the draft and image card to your chat as one au
 | :--- | :--- |
 | `🔵 Bluesky` `🧵 Threads` `🐘 Mastodon` | Switch the preview tab in place |
 | `📋 Show All` / `📑 Show Tabs` | Toggle between one tab and all three drafts |
-| `✨ Remix <platform>` / `✨ Remix All` | Reply with an instruction ("make it punchier"); Gemini rewrites the active tab (or all) with link-safe truncation |
+| `✨ Remix <platform>` / `✨ Remix All` | Reply with an instruction ("make it punchier"); Gemini rewrites the active tab (or all) with link-safe truncation, using the story source (`/news` facts or the lead article text) so "elaborate" adds real detail |
 | `🏷 Source tag: ON/OFF` | Shown only when the source has a verified account (see [Source tags](#source-tags)) |
 | `✅ Approve` / `❌ Reject` | Publish / abort the run |
 | `🔄 New Post (skip story)` | Marks the lead story as seen and re-runs for the next-best story (max 3 per run; hidden for `/topic` and `/news` drafts and on the last retry); Reject does not skip the story |
