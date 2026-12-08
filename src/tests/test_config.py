@@ -12,7 +12,7 @@ def test_scheduled_workflow_cadence():
     breaking = (PROJECT_ROOT / ".github/workflows/breaking_news.yml").read_text()
     weekly = (PROJECT_ROOT / ".github/workflows/weekly_config_update.yml").read_text()
 
-    assert "cron: '17 6,12,18 * * 1-5'" in caller and "breaking_only: false" in caller
+    assert "schedule:" not in caller and "max_delay_minutes" in caller and "needs: jitter" in caller and "breaking_only: false" in caller  # cron-job.org triggers it
     assert "schedule:" not in breaking and "workflow_dispatch" in breaking and "breaking_only: true" in breaking  # cron-job.org triggers it
     assert "cron: '0 2 * * 5'" in weekly
     assert "ENABLE_SOURCE_RECEIPTS_BSKY: ${{ vars.ENABLE_SOURCE_RECEIPTS_BSKY || 'false' }}" in daily
