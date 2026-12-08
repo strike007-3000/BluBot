@@ -1,6 +1,8 @@
 # Changelog
 
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
+- **v3.47.0**: **Daily posts triggered by cron-job.org with a random delay**.
+  - `daily_post.yml` no longer uses GitHub's schedule (runs were dropped and delayed). cron-job.org dispatches it at 08:00, 14:00, 19:00 Europe/Paris Mon–Fri with `max_delay_minutes: 120`; a jitter job sleeps randomly before posting. The state lock is taken after the delay so it doesn't block breaking news. Setup in `docs/WIKI_MANUAL.md`.
 - **v3.46.0**: **/news reads the full article; remix uses source facts**.
   - `/news <headline> <url>` now adds the article body (via `fetch_source_text`) to the facts, not just the page title and meta description.
   - Remix (single platform and All) gets the story facts (`/news` facts, or the lead article text for scheduled posts), so "elaborate" can add real detail instead of rewording.

@@ -4,7 +4,7 @@ on:
   workflow_dispatch: # Triggered by cron-job.org (GitHub's schedule dropped/delayed runs); also manual
     inputs:
       max_delay_minutes:
-        description: 'Random delay before posting, 0 to N minutes (cron-job.org sends 90)'
+        description: 'Random delay before posting, 0 to N minutes (cron-job.org sends 120)'
         required: false
         default: '0'
 

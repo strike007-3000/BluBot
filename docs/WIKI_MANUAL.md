@@ -132,7 +132,7 @@ One consistent peer-like voice, rotating the analytical angle:
 
 ### Sessions and manual runs
 - **Sessions** follow actual execution time: Night Reflection (00–06 UTC), Morning Intelligence (06–11), Midday Briefing (11–15), Afternoon Deep Dive (15–19), Evening Synthesis (19–24).
-- **Scheduled runs**: 06:17, 12:17, 18:17 UTC, Monday–Friday.
+- **Scheduled runs**: cron-job.org POSTs to `daily_post.yml`'s `dispatches` API at 08:00, 14:00, 19:00 Europe/Paris, Monday–Friday (cron `0 8,14,19 * * 1-5`), with body `{"ref":"main","inputs":{"max_delay_minutes":"120"}}`. A `jitter` job then sleeps a random 0–120 min, so posts land in 08–10, 14–16 and 19–21. GitHub's own schedule dropped and delayed runs. Manual runs default to no delay.
 - **Manual intercept**: GitHub `workflow_dispatch` runs get an "(Intercept)" label and are treated as ad hoc; local runs and non-scheduled CI events bypass the weekend-rest window (push and pull-request events do not get the label).
 
 ### Model failover and routing
@@ -371,7 +371,7 @@ The typed `Settings` singleton (`src/settings.py`) reads all of these; `DRY_RUN`
 ### CI/CD workflows
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
-| `daily_post.yml` | Cron 06:17, 12:17, 18:17 UTC Mon–Fri; manual | Calls `post_pipeline.yml` (runs `bot.py`; commits `STATUS.md` to `automated/state`; dispatches `pages.yml` after a real post). Serialized by the `bsky-persistence-state` concurrency group |
+| `daily_post.yml` | External cron-job.org 08:00/14:00/19:00 Europe/Paris Mon–Fri + random 0–120 min delay; manual | Calls `post_pipeline.yml` (runs `bot.py`; commits `STATUS.md` to `automated/state`; dispatches `pages.yml` after a real post). Serialized by the `bsky-persistence-state` concurrency group |
 | `breaking_news.yml` | External cron-job.org every 2h; manual | Calls `post_pipeline.yml` with `breaking_only: true`; same concurrency group |
 | `post_pipeline.yml` | Called by the two above | Reusable pipeline holding secrets, cache, and state-commit logic |
 | `linkedin_weekly.yml` | Cron Sunday 12:00 UTC; manual | Weekly LinkedIn draft (below); own `linkedin-weekly` concurrency group so a Telegram wait never blocks the daily state group |
