@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-08 | 🔍 Evening Synthesis (New York Times sues SpaceX to stop Grok from stealing news in real time) |
+| **Broadcaster** | Operational | 2026-12-09 | 🚀 Morning Intelligence (Intercept) (SPECTER3: Embeddings for scientific search and patent retrieval) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
