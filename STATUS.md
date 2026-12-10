@@ -4,10 +4,10 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-09 | 🔍 Afternoon Deep Dive (Intercept) (Startup AgentPhone raises $4.5M to fix up AI agents with their own phone numbers) |
+| **Broadcaster** | Operational | 2026-12-10 | 🔍 Night Reflection (Nvidia’s delayed 10-Q: probes, potential fines, Jensen Huang’s pay cut) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
-**Engagement (7d):** 15 posts · 6 likes · 0 reposts · 7 replies  
-Top: Meet Nod: a standalone open source personal agent from n8n L (1❤ 0🔁 2💬)
+**Engagement (7d):** 15 posts · 6 likes · 0 reposts · 5 replies  
+Top: ForceCarpenterHearth/freellmapi-hub (2❤ 0🔁 1💬)
 <!-- ENGAGEMENT:END -->
