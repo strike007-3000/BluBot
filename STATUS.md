@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-11 | 🔍 Afternoon Deep Dive (Intercept) (Freehand, a general-purpose harness built on one rule: give the model a shell, its own memory, and a meter and let it de) |
+| **Broadcaster** | Operational | 2026-12-11 | 🔍 Afternoon Deep Dive (Intercept) (Easing power grid congestion) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
