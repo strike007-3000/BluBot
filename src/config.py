@@ -181,32 +181,31 @@ BASE_TIER_2 = 15
 
 # --- Breakthrough Scoring Engine Constants ---
 HIGH_SIGNAL_KEYWORDS = [
-    "agentic",
-    "reasoning",
-    "moe",
-    "open-weight",
-    "open weight",
-    "inference-time scaling",
-    "benchmark",
-    "multimodal",
-    "fine-tuning",
-    "autonomous",
-    "token",
-    "retrieval",
-    "distillation"
+    "agentic ai",
+    "reasoning models",
+    "prompt injection",
+    "post-quantum cryptography",
+    "speculative decoding",
+    "silicon photonics",
+    "test-time compute",
+    "reinforcement learning",
+    "autonomous driving",
+    "agent harnesses",
+    "multimodal generation",
+    "kv cache"
 ]
 
 MOMENTUM_PRODUCTS = [
-    "gemini 4 neon",
-    "genie 4",
-    "claude fable 5.2",
-    "claude mythos 5.2",
-    "mistral large 4 (le chonk)",
-    "gpt-6.2 astra",
-    "gpt-6.2 sol",
-    "nemotron 3.5 super vl",
-    "claude opus 4.6",
-    "claude sonnet 4.6"
+    "gpt-6 astra",
+    "claude model 4",
+    "gemma 4",
+    "gemini 4",
+    "qwen4",
+    "nemotron 3.5",
+    "moonshot kimi k3.1 pro",
+    "nano banana 3",
+    "voxtral transcribe 3",
+    "glm-5.4"
 ]
 
 # Weighting Matrix (retained/updated)

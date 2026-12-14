@@ -19,6 +19,8 @@ def test_calculate_relevance_score_factors(monkeypatch):
     assert score_tier1 >= 30
 
     # 2. Keyword Boost
+    # Keep the scoring fixture independent of weekly keyword-list updates.
+    monkeypatch.setattr("src.curator.HIGH_SIGNAL_KEYWORDS", ["agentic", "autonomous", "reasoning"])
     item_signal = {
         "title": "Autonomous Agent SOTA",
         "summary": "New breakthrough in agentic reasoning",
