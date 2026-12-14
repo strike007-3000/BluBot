@@ -4,10 +4,10 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-14 | 🔍 Midday Briefing (Intercept) (deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| **Broadcaster** | Operational | 2026-12-14 | 🔍 Afternoon Deep Dive (Intercept) (DeepSeek V4.1-Flash-1214 Update) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
-**Engagement (7d):** 18 posts · 4 likes · 0 reposts · 2 replies  
-Top: ⚡️ The State of Agentic Commerce — Jan Čurn, CEO of Apify (0❤ 0🔁 1💬)
+**Engagement (7d):** 19 posts · 5 likes · 0 reposts · 3 replies  
+Top: Google releases Gemini Transcribe 1 and Gemini Transcribe Li (1❤ 0🔁 1💬)
 <!-- ENGAGEMENT:END -->
