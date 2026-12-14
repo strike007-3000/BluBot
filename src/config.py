@@ -180,6 +180,13 @@ BASE_HIDDEN_GEM = 15
 BASE_TIER_2 = 15
 
 # --- Breakthrough Scoring Engine Constants ---
+# Fixed core terms. scripts/update_config_keywords.py only rewrites the
+# HIGH_SIGNAL_KEYWORDS list below, so the weekly refresh can never remove these.
+CORE_SIGNAL_KEYWORDS = [
+    "reasoning",
+    "benchmark",
+]
+
 HIGH_SIGNAL_KEYWORDS = [
     "agentic ai",
     "reasoning models",
