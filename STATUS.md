@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-14 | 🔍 Afternoon Deep Dive (Intercept) (DeepSeek V4.1-Flash-1214 Update) |
+| **Broadcaster** | Operational | 2026-12-14 | 🔍 Evening Synthesis (Intercept) (OpenAI Launches Skydive, a new interface for your computer that turns words into actions. Just tell it what you want, by) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
