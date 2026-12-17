@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-17 | 🔍 Midday Briefing (Intercept) (AI Supply Chain Integration and Verification Risks) |
+| **Broadcaster** | Operational | 2026-12-17 | 🔍 Evening Synthesis (Intercept) (Mistral 5 AI Models Release) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
