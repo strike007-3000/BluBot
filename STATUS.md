@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-18 | 🔍 Afternoon Deep Dive (Intercept) (introducing Gemini Helium bringing best-in-class intelligence with speed and efficiency for high-volume workloads, paral) |
+| **Broadcaster** | Operational | 2026-12-18 | 🔍 Evening Synthesis (Intercept) (Perplexity Coding Agent Benchmark) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
