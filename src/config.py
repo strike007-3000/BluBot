@@ -183,30 +183,29 @@ BASE_TIER_2 = 15
 HIGH_SIGNAL_KEYWORDS = [
     "agentic",
     "reasoning",
-    "moe",
-    "open-weight",
-    "open weight",
-    "inference-time scaling",
-    "benchmark",
+    "speculative decoding",
     "multimodal",
-    "fine-tuning",
-    "autonomous",
-    "token",
-    "retrieval",
-    "distillation"
+    "distillation",
+    "open weights",
+    "on-policy distillation",
+    "token-efficient",
+    "mixture-of-experts",
+    "benchmark",
+    "agent harness",
+    "reinforcement learning"
 ]
 
 MOMENTUM_PRODUCTS = [
-    "gemini 4 neon",
-    "genie 4",
-    "claude fable 5.2",
-    "claude mythos 5.2",
-    "mistral large 4 (le chonk)",
-    "gpt-6.2 astra",
-    "gpt-6.2 sol",
-    "nemotron 3.5 super vl",
-    "claude opus 4.6",
-    "claude sonnet 4.6"
+    "gemini titanium",
+    "claude conjectures",
+    "mistral 5",
+    "glm-5.4",
+    "nvidia nemotron 3.5",
+    "kimi k3.1 pro",
+    "molmoweb2",
+    "gemma 4",
+    "step 5",
+    "qwen4"
 ]
 
 # Weighting Matrix (retained/updated)
