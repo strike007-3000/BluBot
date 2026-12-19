@@ -19,6 +19,8 @@ def test_calculate_relevance_score_factors(monkeypatch):
     assert score_tier1 >= 30
 
     # 2. Keyword Boost
+    # Keep the scoring fixture independent of weekly keyword-list updates.
+    monkeypatch.setattr("src.curator.HIGH_SIGNAL_KEYWORDS", ["agentic", "autonomous", "reasoning"])
     item_signal = {
         "title": "Autonomous Agent SOTA",
         "summary": "New breakthrough in agentic reasoning",
@@ -39,6 +41,18 @@ def test_calculate_relevance_score_factors(monkeypatch):
     }
     score_momentum = calculate_relevance_score(item_momentum, now_utc, now_utc)
     assert score_momentum >= MOMENTUM_BOOST
+
+def test_core_keywords_survive_weekly_list_replacement(monkeypatch):
+    from src.curator import calculate_relevance_score
+    from src.config import SIGNAL_BOOST
+    now_utc = datetime.now(timezone.utc)
+    # Simulate a weekly refresh that drops every core term from the rotating list.
+    monkeypatch.setattr("src.curator.HIGH_SIGNAL_KEYWORDS", ["unrelated-term"])
+    base = {"link": "https://example.com/x", "source_id": "unknown", "summary": ""}
+    hit = calculate_relevance_score({**base, "title": "New reasoning model tops benchmark"}, now_utc, now_utc)
+    miss = calculate_relevance_score({**base, "title": "Quarterly earnings call"}, now_utc, now_utc)
+    assert hit - miss >= SIGNAL_BOOST
+
 
 def test_strip_markdown_cleanliness():
     """Verify that bold and italic markers are stripped."""

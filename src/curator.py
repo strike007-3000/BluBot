@@ -20,7 +20,7 @@ from src.config import (
     SAGE_DESIGNER_INSTRUCTION, SECONDARY_TOPICS, GEMINI_MODEL_PRIORITY,
     ALT_TEXT_MODELS, VISUAL_PROMPT_MODEL,
     normalize_gemini_model_id,
-    HIGH_SIGNAL_KEYWORDS, MOMENTUM_PRODUCTS,
+    HIGH_SIGNAL_KEYWORDS, CORE_SIGNAL_KEYWORDS, MOMENTUM_PRODUCTS,
     BASE_TIER_1, BASE_HIDDEN_GEM, BASE_TIER_2, SIGNAL_BOOST,
     MOMENTUM_BOOST, SYNERGY_BONUS, DIVERSITY_PENALTY, MAX_TOPIC_RECURRENCE,
     FEED_SUMMARY_MAX_CHARS, HF_MODELS_API_URL, CLOUDFLARE_IMAGE_MODEL,
@@ -48,7 +48,7 @@ def calculate_relevance_score(item, pub_date, now_utc, recent_topics=None, recen
 
     # 2. High-Signal Keyword Boosting
     signal_score = 0
-    for kw in HIGH_SIGNAL_KEYWORDS:
+    for kw in (*CORE_SIGNAL_KEYWORDS, *HIGH_SIGNAL_KEYWORDS):
         if kw in content_text:
             signal_score += SIGNAL_BOOST
             break
