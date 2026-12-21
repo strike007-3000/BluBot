@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-21 | 🔍 Midday Briefing (Intercept) (Five Levels of Agentic AI Autonomy (eBook)) |
+| **Broadcaster** | Operational | 2026-12-21 | 🔍 Evening Synthesis (From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
