@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-21 | 🚀 Morning Intelligence (Intercept) (llama.cpp MoE Cache Warmup) |
+| **Broadcaster** | Operational | 2026-12-21 | 🔍 Midday Briefing (Intercept) (Five Levels of Agentic AI Autonomy (eBook)) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
