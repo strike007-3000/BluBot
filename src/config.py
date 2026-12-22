@@ -188,31 +188,31 @@ CORE_SIGNAL_KEYWORDS = [
 ]
 
 HIGH_SIGNAL_KEYWORDS = [
-    "agentic ai",
-    "reasoning models",
-    "prompt injection",
-    "post-quantum cryptography",
+    "agentic",
+    "reasoning",
     "speculative decoding",
-    "silicon photonics",
-    "test-time compute",
-    "reinforcement learning",
-    "autonomous driving",
-    "agent harnesses",
-    "multimodal generation",
-    "kv cache"
+    "multimodal",
+    "distillation",
+    "open weights",
+    "on-policy distillation",
+    "token-efficient",
+    "mixture-of-experts",
+    "benchmark",
+    "agent harness",
+    "reinforcement learning"
 ]
 
 MOMENTUM_PRODUCTS = [
-    "gpt-6 astra",
-    "claude model 4",
+    "gemini titanium",
+    "claude conjectures",
+    "mistral 5",
+    "glm-5.4",
+    "nvidia nemotron 3.5",
+    "kimi k3.1 pro",
+    "molmoweb2",
     "gemma 4",
-    "gemini 4",
-    "qwen4",
-    "nemotron 3.5",
-    "moonshot kimi k3.1 pro",
-    "nano banana 3",
-    "voxtral transcribe 3",
-    "glm-5.4"
+    "step 5",
+    "qwen4"
 ]
 
 # Weighting Matrix (retained/updated)

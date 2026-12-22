@@ -20,4 +20,9 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # init and analyze must share a version, so bump them in one PR
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
     open-pull-requests-limit: 5

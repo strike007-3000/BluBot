@@ -1,6 +1,10 @@
 # Changelog
 
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
+- **v3.47.2**: **Weekly keyword refresh and dependency updates**.
+  - New `HIGH_SIGNAL_KEYWORDS` and `MOMENTUM_PRODUCTS` lists. The core terms `reasoning` and `benchmark` are unaffected.
+  - `atproto` 0.0.75, `google-genai` 3.11.1, `Mastodon.py` 2.4.0, `urllib3` 2.8.1; lockfile regenerated with `uv`.
+  - CodeQL init/analyze on v4.39.7; Dependabot now updates them in one PR.
 - **v3.47.1**: **Fixed core signal keywords; dependency and CodeQL refresh**.
   - New `CORE_SIGNAL_KEYWORDS` (`reasoning`, `benchmark`) in `src/config.py` always count toward the keyword boost. The weekly job (`scripts/update_config_keywords.py`) only rewrites `HIGH_SIGNAL_KEYWORDS` and `MOMENTUM_PRODUCTS`, so it can't drop them.
   - Weekly keyword refresh applied; the keyword-boost test no longer depends on the weekly list. `requirements.txt` regenerated; CodeQL init/analyze on v4.39.6.
