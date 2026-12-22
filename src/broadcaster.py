@@ -507,7 +507,8 @@ async def reply_on_mastodon(status_id: str, text: str) -> Optional[str]:
                for d in m.status_context(status_id)["descendants"]):
             return None
         status = m.status(status_id)
-        room = settings.mastodon_limit - len(status["account"]["acct"]) - 2
+        # The inherited content warning counts towards the limit
+        room = settings.mastodon_limit - len(status["account"]["acct"]) - 2 - len(status.get("spoiler_text") or "")
         if len(text) > room:
             raise ValueError(f"answer is {len(text)} characters, the limit is {room}")
         return m.status_reply(status, text, untag=True, idempotency_key=f"blubot-reply-{status_id}")["url"]

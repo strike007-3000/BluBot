@@ -89,6 +89,9 @@ async def test_reply_notifies_author_and_never_answers_twice(masto):
 
     with pytest.raises(ValueError):  # the user's words are never cut
         await broadcaster.reply_on_mastodon("11", "x" * 500)
+    masto.status.return_value = {**status, "spoiler_text": "w" * 120}  # the inherited warning counts too
+    with pytest.raises(ValueError):
+        await broadcaster.reply_on_mastodon("11", "x" * 400)
     masto.status_context.return_value = {"ancestors": [], "descendants": [_status("12", ME, "11", "2")]}
     assert await broadcaster.reply_on_mastodon("11", "Again") is None
     assert masto.status_reply.call_count == 1
@@ -153,6 +156,15 @@ async def test_bot_answers_its_share_once(tg):
     await mr.process_replies()
     tg.reply.assert_awaited_once_with("11", "Use p99 < 100 ms")
     tg.bot.send_message.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_draft_that_does_not_fit_goes_to_telegram(tg):
+    tg.roll(0)
+    tg.reply.side_effect = ValueError("too long")
+    assert await mr.process_replies() == 1
+    tg.bot.send_message.assert_awaited_once()
+    assert tg.seen == ["11"]
 
 
 @pytest.mark.asyncio

@@ -54,10 +54,15 @@ async def process_replies(days: int = 1, catchup: bool = False) -> int:
     for note in notes:
         try:
             draft = await _draft(note, context)
-            if draft and not catchup and random.random() < settings.mastodon_auto_reply_share:
-                url = await reply_on_mastodon(note.id, draft)
-                SafeLogger.info(f"Mastodon: automatic reply to {note.id}: {url or 'already answered'}")
-            else:
+            auto = bool(draft) and not catchup and random.random() < settings.mastodon_auto_reply_share
+            if auto:
+                try:
+                    url = await reply_on_mastodon(note.id, draft)
+                    SafeLogger.info(f"Mastodon: automatic reply to {note.id}: {url or 'already answered'}")
+                except ValueError as e:  # too long next to a content warning; retrying would not help
+                    SafeLogger.info(f"Mastodon: {note.id} goes to Telegram: {e}")
+                    auto = False
+            if not auto:
                 await _alert(bot, note, draft)
                 alerts += 1
         except Exception as e:  # stays unseen, so the next run tries again; the others still go out
