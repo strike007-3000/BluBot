@@ -465,30 +465,34 @@ def _mastodon_note(status, root_id=None):
         private=status["visibility"] not in ("public", "unlisted"),
     )
 
-def find_unanswered_mastodon_replies(m, me_id: str, since: datetime, posts_since: datetime) -> list:
-    """Replies newer than `since` to our posts newer than `posts_since` that we have not answered.
+def find_unanswered_mastodon_replies(m, me_id: str, since: datetime, posts_since: datetime, also_posts=()) -> list:
+    """Replies newer than `since` that we have not answered, to our posts newer than `posts_since` or in `also_posts`.
 
     Walks our own posts because a reply that drops our @handle never creates a notification.
     """
-    found = {}
+    posts = {}
     page = m.account_statuses(me_id, limit=40, exclude_reblogs=True)
     while page:
-        for post in page:
-            if post["created_at"] < posts_since or not post["replies_count"]:
-                continue
-            context = m.status_context(post["id"])
-            root = context["ancestors"][0] if context["ancestors"] else post
-            answered = {str(d["in_reply_to_id"]) for d in context["descendants"] if str(d["account"]["id"]) == me_id}
-            for d in context["descendants"]:
-                if (str(d["account"]["id"]) == me_id or str(d["in_reply_to_account_id"]) != me_id
-                        or d["created_at"] < since or str(d["id"]) in answered):
-                    continue
-                note = _mastodon_note(d, root["id"])
-                if note:
-                    found[note.id] = note
+        posts |= {str(p["id"]): p for p in page if p["created_at"] >= posts_since and p["replies_count"]}
         if page[-1]["created_at"] < posts_since:
             break
         page = m.fetch_next(page)
+    for post_id in also_posts:
+        if post_id not in posts:
+            posts[post_id] = m.status(post_id)
+
+    found = {}
+    for post in posts.values():
+        context = m.status_context(post["id"])
+        root = context["ancestors"][0] if context["ancestors"] else post
+        answered = {str(d["in_reply_to_id"]) for d in context["descendants"] if str(d["account"]["id"]) == me_id}
+        for d in context["descendants"]:
+            if (str(d["account"]["id"]) == me_id or str(d["in_reply_to_account_id"]) != me_id
+                    or d["created_at"] < since or str(d["id"]) in answered):
+                continue
+            note = _mastodon_note(d, root["id"])
+            if note:
+                found[note.id] = note
     return sorted(found.values(), key=lambda n: n.timestamp)
 
 async def reply_on_mastodon(status_id: str, text: str) -> Optional[str]:
@@ -522,7 +526,7 @@ async def fetch_mastodon_mentions(days: int = 1) -> list:
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
         m = _mastodon_client()
         me_id = str(m.me()["id"])
-        notes = []
+        notes, notified_posts = [], set()
         page = m.notifications(types=["mention"])
         while page:
             for n in page:
@@ -531,6 +535,7 @@ async def fetch_mastodon_mentions(days: int = 1) -> list:
                     continue
                 # Replies to our own posts are found below, with an answered check
                 if str(status.get("in_reply_to_account_id")) == me_id:
+                    notified_posts.add(str(status["in_reply_to_id"]))
                     continue
                 note = _mastodon_note(status)
                 if note:
@@ -539,7 +544,7 @@ async def fetch_mastodon_mentions(days: int = 1) -> list:
                 break
             page = m.fetch_next(page)
         # A reply can arrive a while after the post it answers
-        return notes + find_unanswered_mastodon_replies(m, me_id, cutoff, cutoff - timedelta(days=7))
+        return notes + find_unanswered_mastodon_replies(m, me_id, cutoff, cutoff - timedelta(days=7), notified_posts)
 
     return await asyncio.to_thread(_fetch)
 

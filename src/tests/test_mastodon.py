@@ -61,6 +61,17 @@ async def test_answered_bot_old_and_foreign_replies_are_skipped(masto):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("answered", [False, True])
+async def test_notified_reply_to_an_old_post_is_found_unless_answered(masto, answered):
+    masto.account_statuses.return_value = [_status("10", hours=24 * 30, replies=1)]
+    masto.status.return_value = _status("10", hours=24 * 30, replies=1)
+    reply = _status("11", "2", "10", ME)
+    masto.status_context.return_value = {"ancestors": [], "descendants": [reply] + [_status("12", ME, "11", "2")] * answered}
+    masto.notifications.return_value = [{"created_at": NOW, "status": reply}]
+    assert [n.id for n in await broadcaster.fetch_mastodon_mentions()] == ([] if answered else ["11"])
+
+
+@pytest.mark.asyncio
 async def test_direct_mentions_are_included(masto):
     masto.account_statuses.return_value = []
     masto.notifications.return_value = [{"created_at": NOW, "status": _status("20", "2")}]

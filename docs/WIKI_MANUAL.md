@@ -267,7 +267,7 @@ After broadcasting, `bot.py` handles mentions and replies:
 - **Your share**: the rest arrive in Telegram with the message, a draft (tap to copy), and an *Open on Mastodon* button. Post your answer on Mastodon; BluBot does not follow up on these.
 - **Private messages** always go to you, with no draft, and are not sent to Gemini.
 
-Replies are found by walking our own posts from the last 8 days, because a reply without our @handle creates no notification. Accounts marked as bots are ignored.
+Replies are found by walking our own posts from the last 8 days, because a reply without our @handle creates no notification. Replies to older posts are found when they do notify. Accounts marked as bots are ignored.
 
 **Catch-up**: Actions → *Mastodon Reply Catch-up* → set `days` (1-90). It sends alerts for unanswered replies older than 24 hours (normal runs cover newer ones) and never answers on its own.
 
