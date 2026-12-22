@@ -34,7 +34,7 @@ See [STATUS.md](STATUS.md) for live telemetry and broadcaster status.
         - *Precision Buffers*: Implements safety offsets (`limit - 10` for Bluesky/Threads, `limit - 15` for Mastodon) to account for pagination suffixes (e.g. `(1/2)`) without API limit rejections.
         - *Thread Limits*: Enforces a strict `MAX_THREAD_PARTS=2` constraint to avoid feed fatigue, trailing summaries with `...` when truncated.
     - **🥁 Thread Rhythm**: Randomized 10-30s pauses between posts to simulate human narration and prevent burst-spam detection.
-    - **🤖 Dynamic Bio Management**: Profiles now showcase an active day streak and the currently tracked topic (e.g., "AI signal, zero noise. Day 68. | Currently tracking: On-device agents").
+    - **🤖 Dynamic Bio Management**: Profiles now showcase an active day streak and the currently tracked topic (e.g., "AI signal, zero noise. Day 68. | Currently tracking: On-device agents"). The Mastodon bio also states that news posts and some replies are AI-generated, and the profile is marked as a bot and opted into search and discovery.
     - **🛡️ Supply Chain Hardening**: Uses a Python 3.13 lockfile generated from the reviewed direct dependencies in `requirements.in` with `uv`.
     - **📡 Feed Vanguard**: Single-fetch RSS resilience engine with authoritative Gist state persistence (`feed_vanguard.json` in the Gist, local cache `broken_feeds.json`), eliminating duplicate network passes and silencing broken feeds with exponential backoff.
     - **Typed Pipeline Stages**: Immutable stages powered by frozen `dataclasses` and a typed `Settings` singleton.
@@ -122,7 +122,7 @@ Standard API Access (See [WIKI](docs/WIKI_MANUAL.md)).
 | `ENABLE_INTERACTIONS` | No | Enable mention/comment processing (default: `true`) |
 | `MAX_THREAD_PARTS` | No | Maximum posts in a platform thread (default: `2`) |
 | `LOG_FORMAT` | No | `pretty` locally or `json` in CI by default |
-| `MASTODON_ACCESS_TOKEN` | No | Your Mastodon Access Token |
+| `MASTODON_ACCESS_TOKEN` | No | Your Mastodon Access Token (scopes: `read`, `write`) |
 | `MASTODON_BASE_URL` | No | Your Mastodon Instance URL |
 | `THREADS_ACCESS_TOKEN` | No | Your Threads Long-Lived Access Token |
 | `THREADS_USER_ID` | No | Your Threads User ID |
@@ -188,7 +188,7 @@ BluBot implements a **Gist-Authoritative 3-Tier Persistence** system to reduce s
 ## 📂 Project Structure
 
 - `bot.py`: Main Orchestrator (Staged Pipeline).
-- `src/`: Modular logic layers (Config, Settings, Models, Logger, Curator, Utils, Broadcaster, Engagement, Feed Vanguard, Telegram Gateway).
+- `src/`: Modular logic layers (Config, Settings, Models, Logger, Curator, Utils, Broadcaster, Mastodon Replies, Engagement, Feed Vanguard, Telegram Gateway).
 - `src/tests/`: **Automated Test Suite** (Security, Scoring, Redaction).
 - `scripts/diagnostic.py`: **Interactive Diagnostic Suite** (Unified RSS & AI validation).
 - `scripts/build_archive.py`: **Static Site & RSS Builder** (Generates HTML archive and RSS 2.0 feed from ledger).

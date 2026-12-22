@@ -312,7 +312,7 @@ Live telemetry (operational status, last run, session mode, current topic) is wr
 - **Resilient RSS parsing**: raw bytes (`response.content`) with safe attribute lookups (`getattr(entry, 'link', None)`); invalid entries are skipped so one malformed feed cannot drop a source.
 - **Decompression-bomb protection**: `Image.MAX_IMAGE_PIXELS` is capped at 10,000,000.
 - **Structured logging**: `SafeLogger` emits JSON in CI (`LOG_FORMAT=json`) or colored text locally (`pretty`).
-- **Bio management**: the profile shows an active day streak and the current topic (`AI signal, zero noise. Day 68. | Currently tracking: …`), trimmed to 250 characters (Bluesky allows 256, Mastodon 500).
+- **Bio management**: the profile shows an active day streak and the current topic (`AI signal, zero noise. Day 68. | Currently tracking: …`), trimmed to 250 characters (Bluesky allows 256, Mastodon 500). Each Mastodon update also adds `MASTODON_AI_DISCLOSURE` to the bio and turns on the bot, discoverable, and indexable flags; `ENABLE_BIO_MGMT=false` stops all of this.
 
 ### Security
 - **SSRF protection**: the metadata scraper (`get_link_metadata`) validates the destination and **pins the connection to the validated IP** (original `Host` header and TLS server name, one connection per request), refusing local, private, and internal addresses.
@@ -345,7 +345,7 @@ Add secrets to the GitHub `production` environment (see [CI secrets](#ci-secrets
 | `GEMINI_MODEL` | Model for replies, on-demand topics, and `/brief` (default `models/gemini-3.5-flash-lite`) |
 | `THINKING_BUDGET` | Thinking budget for Gemini 2.0/2.5 (default 1024; bypassed for Gemma) |
 | `BSKY_HANDLE`, `BSKY_APP_PASSWORD` | Bluesky account and app password |
-| `MASTODON_ACCESS_TOKEN`, `MASTODON_BASE_URL` | Mastodon token and instance URL |
+| `MASTODON_ACCESS_TOKEN`, `MASTODON_BASE_URL` | Mastodon token (scopes `read` and `write`) and instance URL |
 | `THREADS_ACCESS_TOKEN`, `THREADS_USER_ID` | Threads long-lived token and user ID |
 | `GIST_ID`, `GIST_TOKEN` | Private Gist for state (token needs `gist` scope) |
 | `GITHUB_TOKEN` | Optional PAT or Actions token for higher GitHub REST limits (1,000 req/hr) when fetching fast-rising repositories |
