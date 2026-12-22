@@ -184,6 +184,15 @@ async def test_never_answered_by_the_bot(tg, case):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("catchup,expected", [(True, 60), (False, 5)])
+async def test_catchup_covers_the_whole_backlog_and_normal_runs_are_capped(tg, catchup, expected):
+    tg.roll(1)
+    old = (NOW - timedelta(days=5)).isoformat()
+    mr.fetch_mastodon_mentions.return_value = [InteractionNote("mastodon", str(i), "ann", "Hello there", old) for i in range(60)]
+    assert await mr.process_replies(days=30, catchup=catchup) == expected
+
+
+@pytest.mark.asyncio
 async def test_catchup_leaves_the_last_day_to_normal_runs(tg):
     assert await mr.process_replies(days=30, catchup=True) == 0
 

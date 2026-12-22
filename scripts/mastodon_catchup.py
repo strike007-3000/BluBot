@@ -21,7 +21,7 @@ def main() -> None:
         parser.error(f"--days must be 1-{MAX_DAYS}")
     if not (settings.mastodon_token and settings.mastodon_base_url and settings.telegram_bot_token and settings.telegram_user_id):
         parser.error("Mastodon and Telegram credentials are required")
-    print(f"{asyncio.run(process_replies(days, catchup=True, limit=50))} alerts sent to Telegram.")
+    print(f"{asyncio.run(process_replies(days, catchup=True))} alerts sent to Telegram.")
 
 
 if __name__ == "__main__":

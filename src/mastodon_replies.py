@@ -36,7 +36,7 @@ async def _alert(bot: Any, note: Any, draft: str) -> None:
     )
 
 
-async def process_replies(days: int = 1, catchup: bool = False, limit: int = INTERACTION_LIMIT) -> int:
+async def process_replies(days: int = 1, catchup: bool = False) -> int:
     """Answer or hand over each new reply; returns how many went to Telegram."""
     from src.telegram_gateway import _make_bot
     seen = load_seen_interactions()
@@ -45,13 +45,13 @@ async def process_replies(days: int = 1, catchup: bool = False, limit: int = INT
         cutoff = datetime.now(timezone.utc) - timedelta(days=1)
         notes = [n for n in notes if datetime.fromisoformat(n.timestamp) < cutoff]
     else:
-        notes = [n for n in notes if n.id not in seen]
-    SafeLogger.info(f"Mastodon: {len(notes)} new unanswered replies.")
+        notes = [n for n in notes if n.id not in seen][:INTERACTION_LIMIT]
+    SafeLogger.info(f"Mastodon: {len(notes)} unanswered replies to handle.")
     if not notes:
         return 0
     bot, context = _make_bot(settings.telegram_bot_token), get_temporal_context()
     alerts = failed = 0
-    for note in notes[:limit]:
+    for note in notes:
         try:
             draft = await _draft(note, context)
             if draft and not catchup and random.random() < settings.mastodon_auto_reply_share:
@@ -67,7 +67,7 @@ async def process_replies(days: int = 1, catchup: bool = False, limit: int = INT
         seen.append(note.id)
         save_seen_interactions(seen)
     if failed:
-        raise RuntimeError(f"{failed} of {min(len(notes), limit)} replies failed")
+        raise RuntimeError(f"{failed} of {len(notes)} replies failed")
     return alerts
 
 
