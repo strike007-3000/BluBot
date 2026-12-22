@@ -25,7 +25,6 @@ async def test_bluesky_interaction_reply_is_truncated_before_send(mocker):
     mocker.patch("bot.load_seen_interactions", return_value=[])
     mocker.patch("bot.save_seen_interactions")
     mocker.patch("bot.fetch_bluesky_mentions", new_callable=AsyncMock, return_value=[mention])
-    mocker.patch("bot.fetch_mastodon_mentions", new_callable=AsyncMock, return_value=[])
     mocker.patch("bot.generate_interactive_reply", new_callable=AsyncMock, return_value="e\u0301" * 180)
     mocker.patch("bot.human_delay", new_callable=AsyncMock)
     mocker.patch("random.random", return_value=0)
@@ -65,7 +64,6 @@ async def test_message_less_interaction_error_does_not_abort_later_mentions(mock
     mocker.patch("bot.load_seen_interactions", return_value=[])
     save_seen = mocker.patch("bot.save_seen_interactions")
     mocker.patch("bot.fetch_bluesky_mentions", new_callable=AsyncMock, return_value=mentions)
-    mocker.patch("bot.fetch_mastodon_mentions", new_callable=AsyncMock, return_value=[])
     mocker.patch("bot.generate_interactive_reply", new_callable=AsyncMock, return_value="A useful reply")
     mocker.patch("bot.human_delay", new_callable=AsyncMock)
     mocker.patch("random.random", return_value=0)
@@ -886,7 +884,6 @@ async def test_lost_engagement_roll_defers_mention_to_next_run(mocker):
     save = mocker.patch("bot.save_seen_interactions")
     mocker.patch("bot.load_seen_interactions", return_value=[])
     mocker.patch("bot.fetch_bluesky_mentions", new_callable=AsyncMock, return_value=[mention])
-    mocker.patch("bot.fetch_mastodon_mentions", new_callable=AsyncMock, return_value=[])
     mocker.patch("random.random", return_value=0.99)  # loses the roll
     mocker.patch("bot.can_defer_reply", return_value=True)
     gen = mocker.patch("bot.generate_interactive_reply", new_callable=AsyncMock)

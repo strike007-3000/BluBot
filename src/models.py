@@ -158,6 +158,7 @@ class InteractionNote:
     cid: Optional[str] = None  # Bluesky specific
     root_uri: Optional[str] = None
     root_cid: Optional[str] = None
+    private: bool = False  # Mastodon followers-only or direct post
 
 @dataclass(frozen=True)
 class InteractionResult:

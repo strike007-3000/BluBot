@@ -34,7 +34,7 @@ See [STATUS.md](STATUS.md) for live telemetry and broadcaster status.
         - *Precision Buffers*: Implements safety offsets (`limit - 10` for Bluesky/Threads, `limit - 15` for Mastodon) to account for pagination suffixes (e.g. `(1/2)`) without API limit rejections.
         - *Thread Limits*: Enforces a strict `MAX_THREAD_PARTS=2` constraint to avoid feed fatigue, trailing summaries with `...` when truncated.
     - **🥁 Thread Rhythm**: Randomized 10-30s pauses between posts to simulate human narration and prevent burst-spam detection.
-    - **🤖 Dynamic Bio Management**: Profiles now showcase an active day streak and the currently tracked topic (e.g., "AI signal, zero noise. Day 68. | Currently tracking: On-device agents").
+    - **🤖 Dynamic Bio Management**: Profiles now showcase an active day streak and the currently tracked topic (e.g., "AI signal, zero noise. Day 68. | Currently tracking: On-device agents"). The Mastodon bio also states that news posts and some replies are AI-generated, and the profile is marked as a bot and opted into search and discovery.
     - **🛡️ Supply Chain Hardening**: Uses a Python 3.13 lockfile generated from the reviewed direct dependencies in `requirements.in` with `uv`.
     - **📡 Feed Vanguard**: Single-fetch RSS resilience engine with authoritative Gist state persistence (`feed_vanguard.json` in the Gist, local cache `broken_feeds.json`), eliminating duplicate network passes and silencing broken feeds with exponential backoff.
     - **Typed Pipeline Stages**: Immutable stages powered by frozen `dataclasses` and a typed `Settings` singleton.
@@ -56,7 +56,8 @@ See [STATUS.md](STATUS.md) for live telemetry and broadcaster status.
     - **Temporal Intelligence**: Upgraded from 2 to **5 granular sessions** (Dawn, Morning, Midday, Afternoon, Evening) for hyper-relevant time-of-day awareness.
     - **Manual Run "Intercept"**: Automatically detects manual `workflow_dispatch` runs and labels them as **"(Intercept)"**, shifting the AI into an urgent, ad-hoc reporting mode.
 - **💬 Interaction Engine**:
-    - **Configurable Comments & Replies**: Platforms can have comments/replies toggled independently (Bluesky `true`, Mastodon/Threads `false` by default).
+    - **Configurable Comments & Replies**: Platforms can have comments/replies toggled independently (Bluesky/Mastodon `true`, Threads `false` by default).
+    - **Hybrid Mastodon Replies**: BluBot answers a random share of public replies. The rest arrive in Telegram with a draft to copy and a link, so you can answer on Mastodon yourself. Private messages and catch-up alerts always go to you.
     - **24-Hour Lookback Filters**: Strict timestamp boundaries filter out notifications/comments older than 24 hours to prevent scanning entire profile histories.
     - **Token Optimization**: Disables thinking models and imposes a hard limit of `100` max output tokens for replies to minimize latency and token overhead.
     - **Conversational Quality**: Replies address the actual comment as a peer, without persona introductions, canned thanks, hashtags, or forced broader lessons.
@@ -121,7 +122,7 @@ Standard API Access (See [WIKI](docs/WIKI_MANUAL.md)).
 | `ENABLE_INTERACTIONS` | No | Enable mention/comment processing (default: `true`) |
 | `MAX_THREAD_PARTS` | No | Maximum posts in a platform thread (default: `2`) |
 | `LOG_FORMAT` | No | `pretty` locally or `json` in CI by default |
-| `MASTODON_ACCESS_TOKEN` | No | Your Mastodon Access Token |
+| `MASTODON_ACCESS_TOKEN` | No | Your Mastodon Access Token (scopes: `read`, `write`) |
 | `MASTODON_BASE_URL` | No | Your Mastodon Instance URL |
 | `THREADS_ACCESS_TOKEN` | No | Your Threads Long-Lived Access Token |
 | `THREADS_USER_ID` | No | Your Threads User ID |
@@ -129,7 +130,8 @@ Standard API Access (See [WIKI](docs/WIKI_MANUAL.md)).
 | `GIST_TOKEN` | No | (Optional) GitHub PAT with `gist` scope |
 | `GITHUB_TOKEN` | No | (Optional) GitHub Token (PAT or automatic Actions `${{ secrets.GITHUB_TOKEN }}`) for higher REST API limits (1,000 req/hr) when fetching fast-rising repositories |
 | `ENABLE_BSKY_COMMENT_REPLIES` | No | (Optional) Enable/disable replying to comments on Bluesky (default: `true`) |
-| `ENABLE_MASTODON_COMMENT_REPLIES` | No | (Optional) Enable/disable replying to comments on Mastodon (default: `false`) |
+| `ENABLE_MASTODON_COMMENT_REPLIES` | No | (Optional) Handle Mastodon replies and mentions (default: `true`; needs Telegram) |
+| `MASTODON_AUTO_REPLY_SHARE` | No | (Optional) Share of public Mastodon replies BluBot answers itself, `0`-`1` (default: `0.5`; the rest go to Telegram) |
 | `ENABLE_THREADS_COMMENT_REPLIES` | No | (Optional) Enable/disable replying to comments on Threads (default: `false`) |
 | `TELEGRAM_BOT_TOKEN` | No | (Optional) Your Telegram Bot API Token (supports commands: `/topic`, `/curate`, `/news`, `/watch`, `/unwatch`, `/watches`, `/brief`, `/threads_refreshed`). See [Telegram Command Reference](#-telegram-command-reference) below. |
 | `TELEGRAM_USER_ID` | No | (Optional) Your numeric Telegram User ID (for authentication) |
@@ -186,11 +188,12 @@ BluBot implements a **Gist-Authoritative 3-Tier Persistence** system to reduce s
 ## 📂 Project Structure
 
 - `bot.py`: Main Orchestrator (Staged Pipeline).
-- `src/`: Modular logic layers (Config, Settings, Models, Logger, Curator, Utils, Broadcaster, Engagement, Feed Vanguard, Telegram Gateway).
+- `src/`: Modular logic layers (Config, Settings, Models, Logger, Curator, Utils, Broadcaster, Mastodon Replies, Engagement, Feed Vanguard, Telegram Gateway).
 - `src/tests/`: **Automated Test Suite** (Security, Scoring, Redaction).
 - `scripts/diagnostic.py`: **Interactive Diagnostic Suite** (Unified RSS & AI validation).
 - `scripts/build_archive.py`: **Static Site & RSS Builder** (Generates HTML archive and RSS 2.0 feed from ledger).
 - `scripts/feed_audit.py`, `scripts/update_config_keywords.py`: **Feed audit & weekly config update** tooling.
+- `scripts/mastodon_catchup.py`: Sends Telegram alerts for older unanswered Mastodon replies (`--days 1-90`); run it from the `Mastodon Reply Catch-up` workflow.
 - `scripts/check_tokens.py`: **Credential checker** (menu: Bluesky, Threads, Mastodon, Gemini, NVIDIA, Telegram, Gist, Cloudflare, Hugging Face, Repo token; paste a secret, see if it is accepted).
 - `scripts/test_telegram_setup.py`, `setup_threads.py`: **Telegram and Threads setup helpers**.
 

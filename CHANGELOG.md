@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
+- **v3.48.0**: **Mastodon replies through Telegram, source links, AI disclosure**.
+  - Hybrid replies: BluBot answers a random share of new public Mastodon replies and mentions itself (`MASTODON_AUTO_REPLY_SHARE`, default `0.5`). The rest arrive in Telegram with a draft to copy and a link, for you to answer on Mastodon. Private messages always go to Telegram, without an AI draft. `src/mastodon_replies.py` runs at the start of every run, including the 2-hourly breaking lane.
+  - Fixed: Mastodon answers left out the author's @handle, so they got no notification, and dropped the original visibility. Replies that omit our handle are now found too. `ENABLE_MASTODON_COMMENT_REPLIES` now defaults to `true` and covers mentions as well.
+  - New manual workflow `mastodon_catchup.yml` sends alerts for older unanswered replies (1-90 days). It never posts to Mastodon.
+  - Mastodon posts end with the source link. The Mastodon bio says news posts and some replies are AI-generated, and the profile is marked as a bot and opted into search and discovery.
+  - `seen_interactions.json` is now cached between runs. It was lost each time, so Bluesky comments could be answered more than once. The first run after this change starts without the old cache.
+  - Removed the automatic Mastodon branch from `interaction_stage`.
 - **v3.47.2**: **Weekly keyword refresh and dependency updates**.
   - New `HIGH_SIGNAL_KEYWORDS` and `MOMENTUM_PRODUCTS` lists. Core terms `reasoning` and `benchmark` are unaffected; `open-weight` and `fine-tuning` join them.
   - `atproto` 0.0.75, `google-genai` 3.11.1, `Mastodon.py` 2.4.0, `urllib3` 2.8.1; lockfile regenerated with `uv`.

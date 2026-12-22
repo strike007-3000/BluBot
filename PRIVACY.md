@@ -10,7 +10,7 @@ BluBot is designed to run in a self-hosted or automated environment (such as Git
 
 * **Personal Data:** We do not collect, store, or harvest any personal data, profiles, or contact details of end users.
 * **Credentials & Tokens:** Any access tokens, handles, or user IDs required to run the Bot (e.g., `BSKY_APP_PASSWORD`, `MASTODON_ACCESS_TOKEN`, `THREADS_ACCESS_TOKEN`, `TELEGRAM_BOT_TOKEN`) are stored securely as encrypted secrets in your own hosting platform (e.g., GitHub Secrets). The Bot never transmits these credentials to any party other than the official, respective platform API endpoints.
-* **Interaction Metadata:** If the Interaction Engine is enabled, the Bot reads notification and reply metadata (post IDs, author handles, and post text) from Bluesky, Mastodon, and Threads APIs solely to generate replies. Processed notification IDs are stored locally in `seen_interactions.json` (in your private repository) to prevent double-replies; no personal text is persisted.
+* **Interaction Metadata:** If the Interaction Engine is enabled, the Bot reads notifications and replies, including private Mastodon messages addressed to you (post IDs, author handles, and post text), from Bluesky, Mastodon, and Threads APIs solely to generate replies. Processed notification IDs are stored locally in `seen_interactions.json` (in your private repository) to prevent double-replies; no personal text is persisted.
 * **Telegram Messages:** If the Telegram gateway is enabled, the Bot reads the most recent messages in your private Telegram bot conversation (up to the last 50 updates) to check for `/topic`, `/curate`, `/news`, `/watch`, `/unwatch`, `/watches`, and `/brief` commands and to receive approval decisions. All message processing is scoped to the single authorized `TELEGRAM_USER_ID`. Note: `/topic <keyword>`, `/news <headline> [url]`, `/brief <keyword>` commands, and text-regeneration feedback you send are forwarded to the Google Gemini API as part of the synthesis, editing, or briefing prompt. A `/topic`, `/curate` or `/news` request is written to `pending_topic.json` when approval fails or times out, or when you send it while another draft is awaiting approval, so it can run on the next run; the file is deleted once consumed. `/news` URLs are fetched (SSRF-validated) to read the page title and description. `/watch` topic strings are stored locally in `seen_articles.json` under the `watch_topics` key. No Telegram message content beyond watchlist entries and pending topic requests is stored locally or transmitted to any other party.
 
 ## 2. How We Use Data
@@ -21,6 +21,7 @@ The Bot accesses platform APIs solely to:
 * Fetch recent mentions or replies to your posts (if explicitly enabled) for the sole purpose of generating contextual responses.
 * Update your social media profile bios (if explicitly enabled) with automated bot telemetry (active day count and current topic).
 * Send draft previews to your Telegram chat for manual approval and receive approval/rejection/edit decisions before publishing.
+* Forward Mastodon replies and mentions (author handle, text, link), including private messages, to your Telegram chat so you can answer them.
 
 ## 3. Data Sharing and Third Parties
 
@@ -35,7 +36,7 @@ The Bot accesses platform APIs solely to:
   - Curated news article titles and summaries (for synthesis).
   - Images and their article or topic context (for alt-text generation via Gemini Vision).
   - `/topic` and `/news` text (plus the fetched title, description and article text of a `/news` URL) and text-regeneration feedback from Telegram (when those features are used).
-  - When the Interaction Engine is enabled (`ENABLE_INTERACTIONS=true`, default), social mention and reply text — including the author's handle and post content — is sent to Gemini to generate a contextual reply, together with the title, summary, and URL of the Bot's own published post being replied to.
+  - When the Interaction Engine is enabled (`ENABLE_INTERACTIONS=true`, default), social mention and reply text — including the author's handle and post content — is sent to Gemini to generate a contextual reply, together with the title, summary, and URL of the Bot's own published post being replied to. Private Mastodon messages (followers-only or direct) are never sent to Gemini.
 
   When generated images are needed, image prompts are sent to **Cloudflare Workers AI** by default. If that request fails or is unavailable, the same prompt may be sent to **Hugging Face**. Selecting `IMAGE_PROVIDER=nvidia` sends image prompts to NVIDIA NIM; selecting `IMAGE_PROVIDER=imagen` sends them to Google Gemini. Refer to [Google's Privacy Policy](https://policies.google.com/privacy), [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/), [Hugging Face's Privacy Policy](https://huggingface.co/privacy), and [NVIDIA's Privacy Policy](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/) for details on how they handle API request data.
 

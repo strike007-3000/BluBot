@@ -35,9 +35,9 @@ from src.curator import (
 )
 from src.broadcaster import (
     post_to_bluesky, post_to_mastodon, post_to_threads, post_bluesky_receipt,
-    update_social_profiles, fetch_bluesky_mentions, fetch_mastodon_mentions,
-    fetch_threads_replies
+    update_social_profiles, fetch_bluesky_mentions, fetch_threads_replies
 )
+from src.mastodon_replies import mastodon_reply_stage
 from src.tagging import apply_tags
 from src.telegram_gateway import (
     send_draft_for_approval, format_score_receipt, check_for_telegram_topic,
@@ -671,7 +671,7 @@ async def broadcast_stage(
     if settings.mastodon_token and settings.mastodon_base_url:
         tasks.append(("Mastodon", post_to_mastodon(
             mastodon_content, synthesis.media,
-            max_parts=max_parts, reply_to_id=mastodon_reply_id
+            max_parts=max_parts, reply_to_id=mastodon_reply_id, link=synthesis.lead_link
         )))
     if settings.threads_token and settings.threads_user_id:
         tasks.append(("Threads", post_to_threads(
@@ -1063,7 +1063,7 @@ def can_defer_reply(timestamp: str, now: datetime) -> bool:
 
 
 async def interaction_stage(bsky_client, http_client, session_context: dict) -> InteractionResult:
-    """Handles social interactions (mentions/replies) with humanized engagement."""
+    """Answers Bluesky and Threads mentions/replies. Mastodon goes through Telegram (src/mastodon_replies.py)."""
     SafeLogger.info("Starting Interaction Stage (Mention Replies)...")
     seen_ids = await asyncio.to_thread(load_seen_interactions)
     ledger = (await asyncio.to_thread(load_seen_articles)).get("published_posts", [])
@@ -1072,14 +1072,13 @@ async def interaction_stage(bsky_client, http_client, session_context: dict) -> 
 
     # 1. Fetch mentions
     bsky_mentions = await fetch_bluesky_mentions(bsky_client)
-    mastodon_mentions = await fetch_mastodon_mentions()
 
     # 2. Fetch Threads replies
     threads_replies = []
     if settings.enable_threads_comment_replies:
         threads_replies = await fetch_threads_replies(http_client)
 
-    all_mentions = bsky_mentions + mastodon_mentions + threads_replies
+    all_mentions = bsky_mentions + threads_replies
 
     # Filter and prioritize
     unseen = [m for m in all_mentions if m.id not in seen_ids]
@@ -1106,7 +1105,6 @@ async def interaction_stage(bsky_client, http_client, session_context: dict) -> 
 
             reply_limit = {
                 "bluesky": min(settings.bluesky_limit, 280),
-                "mastodon": settings.mastodon_limit,
                 "threads": settings.threads_limit,
             }.get(mention.platform)
             if reply_limit:
@@ -1125,14 +1123,6 @@ async def interaction_stage(bsky_client, http_client, session_context: dict) -> 
 
                 if AUTO_LIKE_INTERACTIONS:
                     await bsky_client.like(mention.uri, mention.cid)
-
-            elif mention.platform == "mastodon":
-                # Mastodon Reply
-                from mastodon import Mastodon
-                m = Mastodon(access_token=settings.mastodon_token, api_base_url=settings.mastodon_base_url)
-                await asyncio.to_thread(m.status_post, reply_text, in_reply_to_id=mention.id)
-                if AUTO_LIKE_INTERACTIONS:
-                    await asyncio.to_thread(m.status_favourite, mention.id)
 
             elif mention.platform == "threads":
                 # Threads Reply
@@ -1201,6 +1191,10 @@ async def main(_retry: int = 0):
 
         # Prune models dynamically at startup based on API limits
         await prune_gemini_model_priority_async(genai_client)
+
+        # Runs in the breaking lane too, which makes it a check every 2 hours
+        if _retry == 0:
+            await mastodon_reply_stage()
 
         # Check for on-demand Telegram topic or brief intercept
         # `is True` keeps MagicMock settings in tests from enabling the lane.
