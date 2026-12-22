@@ -185,6 +185,8 @@ BASE_TIER_2 = 15
 CORE_SIGNAL_KEYWORDS = [
     "reasoning",
     "benchmark",
+    "open-weight",
+    "fine-tuning",
 ]
 
 HIGH_SIGNAL_KEYWORDS = [

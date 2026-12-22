@@ -1792,3 +1792,8 @@ def test_breaking_dispatch_is_not_manual_run():
     assert s.is_manual_run is False
     object.__setattr__(s, "breaking_only", False)
     assert s.is_manual_run is True
+
+
+def test_core_keywords_include_open_weight_and_fine_tuning():
+    from src.config import CORE_SIGNAL_KEYWORDS
+    assert {"reasoning", "benchmark", "open-weight", "fine-tuning"} <= set(CORE_SIGNAL_KEYWORDS)

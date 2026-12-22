@@ -2,7 +2,7 @@
 
 All notable changes to BluBot. The current version is in [VERSION](VERSION).
 - **v3.47.2**: **Weekly keyword refresh and dependency updates**.
-  - New `HIGH_SIGNAL_KEYWORDS` and `MOMENTUM_PRODUCTS` lists. The core terms `reasoning` and `benchmark` are unaffected.
+  - New `HIGH_SIGNAL_KEYWORDS` and `MOMENTUM_PRODUCTS` lists. Core terms `reasoning` and `benchmark` are unaffected; `open-weight` and `fine-tuning` join them.
   - `atproto` 0.0.75, `google-genai` 3.11.1, `Mastodon.py` 2.4.0, `urllib3` 2.8.1; lockfile regenerated with `uv`.
   - CodeQL init/analyze on v4.39.7; Dependabot now updates them in one PR.
 - **v3.47.1**: **Fixed core signal keywords; dependency and CodeQL refresh**.
