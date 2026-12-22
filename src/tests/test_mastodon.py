@@ -107,6 +107,14 @@ async def test_source_link_on_first_post_within_limit(masto, mocker, length, par
 
 
 @pytest.mark.asyncio
+async def test_cut_single_post_with_link_fits_limit(masto):
+    link = "https://example.com/a"
+    await broadcaster.post_to_mastodon("a" * 480, link=link, max_parts=1)
+    (text,) = [c.args[0] for c in masto.status_post.call_args_list]
+    assert text.endswith(link) and len(text.replace(link, "x" * 23)) <= 500
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("text,link", [("See https://e.com/a", "https://e.com/a"), ("Insight", "generated:abc"), ("Insight", None)])
 async def test_link_not_repeated_or_invented(masto, text, link):
     await broadcaster.post_to_mastodon(text, link=link)

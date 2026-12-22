@@ -220,7 +220,7 @@ async def post_to_mastodon(text, media=None, max_parts: Optional[int] = None, re
         # Source link goes on the first post; Mastodon counts any URL as 23 characters
         room = MASTODON_URL_CHARS + 2
         chunks = smart_split(text, settings.mastodon_limit - room, max_chunks=thread_cap)
-        if len(chunks) > 1:  # leave space for the " (1/2)" suffix too
+        if chunks != [text]:  # split or cut: leave space for the " (1/2)" or "..." suffix
             chunks = smart_split(text, safe_limit - room, max_chunks=thread_cap)
     else:
         link = None
