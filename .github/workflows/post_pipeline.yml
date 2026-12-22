@@ -37,6 +37,8 @@ jobs:
           path: |
             bluesky_session.txt
             pending_topic.json
+            seen_interactions.json
+            pending_mastodon.json
           key: bsky-session-${{ github.run_id }}
           restore-keys: |
             bsky-session-
@@ -60,7 +62,8 @@ jobs:
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ENABLE_BSKY_COMMENT_REPLIES: ${{ vars.ENABLE_BSKY_COMMENT_REPLIES || 'true' }}
-          ENABLE_MASTODON_COMMENT_REPLIES: ${{ vars.ENABLE_MASTODON_COMMENT_REPLIES || 'false' }}
+          ENABLE_MASTODON_COMMENT_REPLIES: ${{ vars.ENABLE_MASTODON_COMMENT_REPLIES || 'true' }}
+          MASTODON_REPLY_WAIT_HOURS: ${{ vars.MASTODON_REPLY_WAIT_HOURS || '2' }}
           ENABLE_THREADS_COMMENT_REPLIES: ${{ vars.ENABLE_THREADS_COMMENT_REPLIES || 'false' }}
           ENABLE_SOURCE_RECEIPTS_BSKY: ${{ vars.ENABLE_SOURCE_RECEIPTS_BSKY || 'false' }}
           STORY_UPDATE_DETECTION_ENABLED: ${{ vars.STORY_UPDATE_DETECTION_ENABLED || 'false' }}
@@ -82,6 +85,8 @@ jobs:
           path: |
             bluesky_session.txt
             pending_topic.json
+            seen_interactions.json
+            pending_mastodon.json
           key: bsky-session-${{ github.run_id }}
 
       - name: Commit STATUS.md to automated/state

@@ -1,4 +1,5 @@
 import asyncio
+import html
 import httpx
 import re
 from datetime import datetime, timezone, timedelta
@@ -11,7 +12,7 @@ from src.utils import (
     human_delay
 )
 from src.settings import settings
-from src.config import VERSION
+from src.config import VERSION, MASTODON_AI_DISCLOSURE, MASTODON_URL_CHARS
 def clean_hashtags_if_needed(text: str, enabled: bool) -> str:
     """Helper to strip or format hashtags based on platform settings."""
     if not enabled:
@@ -204,7 +205,7 @@ async def post_bluesky_receipt(
         SafeLogger.warn(f"Bluesky source receipt failed: {type(exc).__name__}")
         return None
 
-async def post_to_mastodon(text, media=None, max_parts: Optional[int] = None, reply_to_id: Optional[Any] = None):
+async def post_to_mastodon(text, media=None, max_parts: Optional[int] = None, reply_to_id: Optional[Any] = None, link: Optional[str] = None):
     """Posts to Mastodon with Conditional Multi-Post Threading (The Weaver). Retries per thread part."""
     if not settings.mastodon_token or not settings.mastodon_base_url:
         return
@@ -215,8 +216,16 @@ async def post_to_mastodon(text, media=None, max_parts: Optional[int] = None, re
     # Safety Buffer: Account for pagination suffixes (e.g. " (1/2)") with higher margin for Mastodon
     safe_limit = settings.mastodon_limit - 15
     thread_cap = max_parts if max_parts is not None else settings.max_thread_parts
-    chunks = smart_split(text, safe_limit, max_chunks=thread_cap)
-    
+    if link and link.startswith("http") and link not in text:
+        # Source link goes on the first post; Mastodon counts any URL as 23 characters
+        room = MASTODON_URL_CHARS + 2
+        chunks = smart_split(text, settings.mastodon_limit - room, max_chunks=thread_cap)
+        if len(chunks) > 1:  # leave space for the " (1/2)" suffix too
+            chunks = smart_split(text, safe_limit - room, max_chunks=thread_cap)
+    else:
+        link = None
+        chunks = smart_split(text, safe_limit, max_chunks=thread_cap)
+
     m = Mastodon(access_token=settings.mastodon_token, api_base_url=settings.mastodon_base_url)
     media_ids = []
     if media and media.image_bytes:
@@ -244,7 +253,9 @@ async def post_to_mastodon(text, media=None, max_parts: Optional[int] = None, re
         current_text = chunk
         if len(chunks) > 1:
             current_text = f"{chunk} ({i+1}/{len(chunks)})"
-        
+        if i == 0 and link:
+            current_text = f"{current_text}\n\n{link}"
+
         # Chaining Delay
         if i > 0:
             await human_delay(settings.thread_pause_min, settings.thread_pause_max)
@@ -434,56 +445,103 @@ async def fetch_bluesky_mentions(bsky_client):
         SafeLogger.debug(f"Failed to fetch Bluesky mentions: {e}")
         return []
 
-async def fetch_mastodon_mentions():
-    """Fetches recent mentions and replies from Mastodon within 24 hours."""
+def _mastodon_client():
+    return Mastodon(access_token=settings.mastodon_token, api_base_url=settings.mastodon_base_url)
+
+def _mastodon_note(status, root_id=None):
+    """InteractionNote for a status worth answering, else None (bots, empty text)."""
+    from src.models import InteractionNote
+    if status["account"].get("bot"):  # two bots could answer each other forever
+        return None
+    text = html.unescape(re.sub(r"<[^>]+>", "", status["content"])).strip()
+    is_reply = status.get("in_reply_to_id") is not None
+    if len(text) < (10 if is_reply else 2) or not any(c.isalnum() for c in text):
+        return None
+    root = root_id or status.get("in_reply_to_id")
+    return InteractionNote(
+        platform="mastodon", id=str(status["id"]), author=status["account"]["acct"], text=text,
+        timestamp=status["created_at"].isoformat(), uri=status.get("url"),
+        root_uri=str(root) if root else None,
+        private=status["visibility"] not in ("public", "unlisted"),
+    )
+
+def find_unanswered_mastodon_replies(m, me_id: str, since: datetime, posts_since: datetime) -> list:
+    """Replies newer than `since` to our posts newer than `posts_since` that we have not answered.
+
+    Walks our own posts because a reply that drops our @handle never creates a notification.
+    """
+    found = {}
+    page = m.account_statuses(me_id, limit=40, exclude_reblogs=True)
+    while page:
+        for post in page:
+            if post["created_at"] < posts_since or not post["replies_count"]:
+                continue
+            context = m.status_context(post["id"])
+            root = context["ancestors"][0] if context["ancestors"] else post
+            answered = {str(d["in_reply_to_id"]) for d in context["descendants"] if str(d["account"]["id"]) == me_id}
+            for d in context["descendants"]:
+                if (str(d["account"]["id"]) == me_id or str(d["in_reply_to_account_id"]) != me_id
+                        or d["created_at"] < since or str(d["id"]) in answered):
+                    continue
+                note = _mastodon_note(d, root["id"])
+                if note:
+                    found[note.id] = note
+        if page[-1]["created_at"] < posts_since:
+            break
+        page = m.fetch_next(page)
+    return sorted(found.values(), key=lambda n: n.timestamp)
+
+async def reply_on_mastodon(status_id: str, text: str) -> Optional[str]:
+    """Answer a status and return the reply's URL, or None if we already answered it.
+
+    status_reply adds the author's @handle (without it they get no notification) and keeps visibility and CW.
+    """
+    def _reply():
+        m = _mastodon_client()
+        me_id = str(m.me()["id"])
+        if any(str(d["account"]["id"]) == me_id and str(d["in_reply_to_id"]) == str(status_id)
+               for d in m.status_context(status_id)["descendants"]):
+            return None
+        status = m.status(status_id)
+        room = settings.mastodon_limit - len(status["account"]["acct"]) - 2
+        if len(text) > room:
+            raise ValueError(f"answer is {len(text)} characters, the limit is {room}")
+        return m.status_reply(status, text, untag=True, idempotency_key=f"blubot-reply-{status_id}")["url"]
+    return await asyncio.to_thread(_reply)
+
+async def fetch_mastodon_status_text(status_id: str) -> str:
+    status = await asyncio.to_thread(lambda: _mastodon_client().status(status_id))
+    return html.unescape(re.sub(r"<[^>]+>", " ", status["content"]))
+
+async def fetch_mastodon_mentions(days: int = 1) -> list:
+    """Direct mentions and unanswered replies from the last `days` days. Raises on API errors."""
     if not settings.mastodon_token or not settings.mastodon_base_url:
         return []
-    
-    try:
-        from src.models import InteractionNote
-        cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
-        m = Mastodon(access_token=settings.mastodon_token, api_base_url=settings.mastodon_base_url)
-        # Use asyncio.to_thread for synchronous mastodon calls
-        notifications = await asyncio.to_thread(m.notifications, types=['mention'])
-        mentions = []
-        for n in notifications:
-            status = n.get('status')
-            if status:
-                is_reply = status.get('in_reply_to_id') is not None
-                if is_reply and not settings.enable_mastodon_comment_replies:
+
+    def _fetch():
+        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+        m = _mastodon_client()
+        me_id = str(m.me()["id"])
+        notes = []
+        page = m.notifications(types=["mention"])
+        while page:
+            for n in page:
+                status = n.get("status")
+                if not status or status["created_at"] < cutoff:
                     continue
+                # Replies to our own posts are found below, with an answered check
+                if str(status.get("in_reply_to_account_id")) == me_id:
+                    continue
+                note = _mastodon_note(status)
+                if note:
+                    notes.append(note)
+            if page[-1]["created_at"] < cutoff:
+                break
+            page = m.fetch_next(page)
+        # A reply can arrive a while after the post it answers
+        return notes + find_unanswered_mastodon_replies(m, me_id, cutoff, cutoff - timedelta(days=7))
 
-                created_at = status.get('created_at')
-                if created_at:
-                    if created_at.tzinfo is None:
-                        created_at = created_at.replace(tzinfo=timezone.utc)
-                    # Enforce 24-hour lookback
-                    if created_at < cutoff:
-                        continue
-
-                text = re.sub(r'<[^>]+>', '', status['content'])  # Strip HTML
-                clean_text = text.strip()
-                
-                # Pre-filter logic
-                if is_reply:
-                    if len(clean_text) < 10 or not any(c.isalnum() for c in clean_text):
-                        continue
-                else:
-                    if len(clean_text) < 2 or not any(c.isalnum() for c in clean_text):
-                        continue
-
-                mentions.append(InteractionNote(
-                    platform="mastodon",
-                    id=str(status['id']),
-                    author=status['account']['acct'],
-                    text=text,
-                    timestamp=status['created_at'].isoformat() if hasattr(status['created_at'], 'isoformat') else str(status['created_at']),
-                    root_uri=str(status['in_reply_to_id']) if status.get('in_reply_to_id') else None
-                ))
-        return mentions
-    except Exception as e:
-        SafeLogger.debug(f"Failed to fetch Mastodon mentions: {e}")
-        return []
+    return await asyncio.to_thread(_fetch)
 
 async def fetch_threads_replies(client):
     """Fetches recent replies to Threads posts within 24 hours."""
@@ -615,9 +673,11 @@ async def update_social_profiles(bsky_client, mastodon_token, active_day, topic)
     # 2. Mastodon
     if mastodon_token and settings.mastodon_base_url:
         try:
-            from mastodon import Mastodon
             m = Mastodon(access_token=mastodon_token, api_base_url=settings.mastodon_base_url)
-            await asyncio.to_thread(m.account_update_credentials, note=bio)
+            await asyncio.to_thread(
+                m.account_update_credentials, note=f"{bio}\n\n{MASTODON_AI_DISCLOSURE}",
+                bot=True, discoverable=True, indexable=True,
+            )
             SafeLogger.info("Mastodon bio updated successfully.")
         except Exception as e:
             SafeLogger.warn(f"Mastodon bio update failed: {e}")

@@ -308,7 +308,10 @@ async def send_draft_for_approval(
             except Exception as e:
                 SafeLogger.warn(f"Telegram: score receipt failed: {e}")
 
+        from src.mastodon_replies import handle_answer
         updates = await bot.get_updates(limit=100)
+        for update in updates:  # acknowledged below, so handle Mastodon answers now
+            await handle_answer(bot, update)
         offset = updates[-1].update_id + 1 if updates else None
 
         timeout_seconds = settings.telegram_timeout_minutes * 60
@@ -321,6 +324,9 @@ async def send_draft_for_approval(
                 updates = await bot.get_updates(offset=offset, timeout=1)
                 for update in updates:
                     offset = update.update_id + 1
+
+                    if await handle_answer(bot, update):
+                        continue
 
                     # 1. Callback query handling
                     if update.callback_query:

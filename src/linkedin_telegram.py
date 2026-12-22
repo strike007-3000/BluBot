@@ -6,6 +6,7 @@ from typing import Any, Awaitable, Callable, List, Optional, TYPE_CHECKING
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
+from src.mastodon_replies import is_answer
 from src.settings import settings
 from src.telegram_gateway import _make_bot
 from src.utils import SafeLogger
@@ -39,8 +40,12 @@ async def run_linkedin_session(
     bot = _make_bot(settings.telegram_bot_token)
     chat_id = settings.telegram_user_id
     offset = 0
+    lost_answer = False
     for u in await bot.get_updates(limit=100):  # drain stale updates
         offset = max(offset, u.update_id + 1)
+        lost_answer = lost_answer or is_answer(u)
+    if lost_answer:
+        await bot.send_message(chat_id=chat_id, text="⚠️ This LinkedIn run cleared your last answers to Mastodon alerts. Once the draft is done, please answer them again.")
     deadline = time.monotonic() + settings.linkedin_telegram_timeout_minutes * 60
 
     async def send(text: str, markup=None) -> int:
@@ -66,7 +71,7 @@ async def run_linkedin_session(
                     ok = ok and len(parts) >= 3 and parts[0] == "li" and parts[-1] == iso_week
                     res = accept(q) if ok else None
                     try:
-                        await bot.answer_callback_query(q.id, text=None if res is not None else "Stale button")
+                        await bot.answer_callback_query(q.id, text=None if res is not None else "Tap again after the LinkedIn draft" if is_answer(u) else "Stale button")
                     except Exception:
                         pass
                     if res is not None:

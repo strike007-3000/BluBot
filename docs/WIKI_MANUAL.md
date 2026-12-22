@@ -37,6 +37,8 @@ Drafts are generated for each platform in one request, then repaired to a safety
 | Mastodon | Technical overview with relevant hashtags | 450 | 500 | 485 (limit − 15) | on (`ENABLE_HASHTAGS_MASTODON`) |
 | Threads | Conversational explanation; a question only when it follows naturally | 450 | 500 | 490 (limit − 10) | on (`ENABLE_HASHTAGS_THREADS`) |
 
+Mastodon posts end with the source link, which Mastodon counts as 23 characters; a draft over 475 characters becomes a two-part thread.
+
 ---
 
 ## 2. Sources
@@ -253,13 +255,23 @@ With `ENABLE_SOURCE_RECEIPTS_BSKY=true` (default `false`), a corroborated Bluesk
 ## 7. Interaction Engine
 
 After broadcasting, `bot.py` handles mentions and replies:
-1. **Polling**: Bluesky and Mastodon notifications (`mention`, `reply`) and recent Threads posts and replies, limited to the last 24 hours.
+1. **Polling**: Bluesky notifications (`mention`, `reply`) and recent Threads posts and replies, limited to the last 24 hours.
 2. **Post context**: when a reply's `root_uri` matches a `thread_roots` entry in the ledger, that post's title, summary, and URL (first 500 characters) join the reply prompt so answers stay grounded; unmatched replies use the plain prompt.
-3. **Selective engagement**: `MENTION_REPLY_PROB` (0.8) and `COMMENT_REPLY_PROB` (0.5), at most `INTERACTION_LIMIT` (5) interactions per run, a 10–30 s human-like delay, and notification IDs tracked in `seen_interactions.json` to prevent double replies.
+3. **Selective engagement**: `MENTION_REPLY_PROB` (0.8) and `COMMENT_REPLY_PROB` (0.5), at most `INTERACTION_LIMIT` (5) interactions per run, a 10–30 s human-like delay, and notification IDs tracked in `seen_interactions.json` (cached between runs) to prevent double replies.
 4. **Generation**: `generate_interactive_reply` disables thinking and caps output at 100 tokens; 503 errors retry up to 3 times (2 s, 4 s backoff). `INTERACTIVE_REPLY_INSTRUCTION` adds reply rules to the shared writing policy: address what the person said (no persona intros, canned thanks, or forced lessons), give a relevant supported detail, no hashtags, emojis only for a specific technical concept, under 280 characters.
-5. **Threading**: Bluesky keeps `root`/`parent` references; Mastodon chains by status ID.
+5. **Threading**: Bluesky keeps `root`/`parent` references.
 
-Settings: `ENABLE_INTERACTIONS` (default `true`), `ENABLE_BSKY_COMMENT_REPLIES` (`true`), `ENABLE_MASTODON_COMMENT_REPLIES` (`false`), `ENABLE_THREADS_COMMENT_REPLIES` (`false`). `MENTION_REPLY_PROB`, `COMMENT_REPLY_PROB`, `INTERACTION_LIMIT`, and `AUTO_LIKE_INTERACTIONS` (default `true`) are constants in `src/config.py`, not environment variables.
+### Mastodon replies through Telegram
+`src/mastodon_replies.py` runs at the start of every run, including the breaking lane, so it checks about every 2 hours:
+1. **Answers first**: taps and text replies to earlier alerts are read and posted. `reply_on_mastodon` adds the author's @handle, keeps the original visibility, and never answers the same post twice.
+2. **Overdue drafts**: a public reply with no answer after `MASTODON_REPLY_WAIT_HOURS` (default `2`, `0` = never) gets the draft. With 2-hourly runs this happens roughly 2 to 4 hours after the alert.
+3. **New alerts**: up to `INTERACTION_LIMIT` (5) per run, for mentions and replies from the last 24 hours. Replies are found by walking our own posts from the last 8 days, because a reply without our @handle creates no notification. Accounts marked as bots are ignored.
+
+In Telegram, tap **✅ Send draft** or **⏭ Skip**, or reply to the alert with your own words (up to 500 characters including the @handle). The alert changes once the answer is processed; if it hasn't changed after the next run, answer again. Private messages show no draft, are not sent to Gemini, and are only answered in your words. The Sunday LinkedIn run clears Telegram updates and tells you if it dropped an answer.
+
+**Catch-up**: Actions → *Mastodon Reply Catch-up* → set `days` (1-90). It sends alerts for older unanswered replies and never answers on its own.
+
+Settings: `ENABLE_INTERACTIONS` (default `true`), `ENABLE_BSKY_COMMENT_REPLIES` (`true`), `ENABLE_MASTODON_COMMENT_REPLIES` (`true`, mentions included), `MASTODON_REPLY_WAIT_HOURS` (`2`), `ENABLE_THREADS_COMMENT_REPLIES` (`false`). `MENTION_REPLY_PROB`, `COMMENT_REPLY_PROB`, `INTERACTION_LIMIT`, and `AUTO_LIKE_INTERACTIONS` (default `true`) are constants in `src/config.py`, not environment variables.
 
 ---
 
@@ -344,7 +356,8 @@ Add secrets to the GitHub `production` environment (see [CI secrets](#ci-secrets
 | `ENABLE_IMAGE_GEN` | Generated-image fallbacks (default `true`) |
 | `ENABLE_BIO_MGMT` | Profile bio updates (default `true`) |
 | `ENABLE_INTERACTIONS` | Mention/comment processing (default `true`) |
-| `ENABLE_BSKY_COMMENT_REPLIES` / `ENABLE_MASTODON_COMMENT_REPLIES` / `ENABLE_THREADS_COMMENT_REPLIES` | Comment replies per platform (default `true` / `false` / `false`) |
+| `ENABLE_BSKY_COMMENT_REPLIES` / `ENABLE_MASTODON_COMMENT_REPLIES` / `ENABLE_THREADS_COMMENT_REPLIES` | Comment replies per platform (default `true` / `true` / `false`) |
+| `MASTODON_REPLY_WAIT_HOURS` | Hours before an unanswered Mastodon draft is sent (default `2`, `0` = never) |
 | `ENABLE_HASHTAGS_BSKY` / `_MASTODON` / `_THREADS` | Hashtags per platform (default `false` / `true` / `true`) |
 | `MAX_THREAD_PARTS` | Maximum posts per thread (default `2`) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_USER_ID` | Optional Telegram bot token and your numeric user ID |
@@ -374,6 +387,7 @@ The typed `Settings` singleton (`src/settings.py`) reads all of these; `DRY_RUN`
 | `daily_post.yml` | External cron-job.org 08:00/14:00/19:00 Europe/Paris Mon–Fri + random 0–120 min delay; manual | Calls `post_pipeline.yml` (runs `bot.py`; commits `STATUS.md` to `automated/state`; dispatches `pages.yml` after a real post). Serialized by the `bsky-persistence-state` concurrency group |
 | `breaking_news.yml` | External cron-job.org every 2h; manual | Calls `post_pipeline.yml` with `breaking_only: true`; same concurrency group |
 | `post_pipeline.yml` | Called by the two above | Reusable pipeline holding secrets, cache, and state-commit logic |
+| `mastodon_catchup.yml` | Manual (`days`) | Telegram alerts for older unanswered Mastodon replies; same concurrency group |
 | `linkedin_weekly.yml` | Cron Sunday 12:00 UTC; manual | Weekly LinkedIn draft (below); own `linkedin-weekly` concurrency group so a Telegram wait never blocks the daily state group |
 | `sync_status.yml` | After a successful Daily AI News Post or Breaking News Post | Copies `STATUS.md` from `automated/state` to `main` via the GitHub Contents API (uses `REPO_TOKEN`) |
 | `pages.yml` | Dispatched by `post_pipeline.yml` after a real post; manual | Builds and deploys the archive and RSS feed |

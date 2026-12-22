@@ -40,7 +40,8 @@ class Settings:
     enable_bio_management: bool = True
     enable_interactions: bool = True
     enable_bsky_comment_replies: bool = True
-    enable_mastodon_comment_replies: bool = False
+    enable_mastodon_comment_replies: bool = True
+    mastodon_reply_wait_hours: float = 2.0  # 0 = never send a draft without the user
     enable_threads_comment_replies: bool = False
     enable_source_receipts_bsky: bool = False
     story_update_detection_enabled: bool = False
@@ -92,7 +93,8 @@ class Settings:
             "enable_bio_management": os.getenv("ENABLE_BIO_MGMT", "true").lower() == "true",
             "enable_interactions": os.getenv("ENABLE_INTERACTIONS", "true").lower() == "true",
             "enable_bsky_comment_replies": os.getenv("ENABLE_BSKY_COMMENT_REPLIES", "true").lower() == "true",
-            "enable_mastodon_comment_replies": os.getenv("ENABLE_MASTODON_COMMENT_REPLIES", "false").lower() == "true",
+            "enable_mastodon_comment_replies": os.getenv("ENABLE_MASTODON_COMMENT_REPLIES", "true").lower() == "true",
+            "mastodon_reply_wait_hours": float(os.getenv("MASTODON_REPLY_WAIT_HOURS", "2")),
             "enable_threads_comment_replies": os.getenv("ENABLE_THREADS_COMMENT_REPLIES", "false").lower() == "true",
             "enable_source_receipts_bsky": os.getenv("ENABLE_SOURCE_RECEIPTS_BSKY", "false").lower() == "true",
             "story_update_detection_enabled": os.getenv("STORY_UPDATE_DETECTION_ENABLED", "false").lower() == "true",
