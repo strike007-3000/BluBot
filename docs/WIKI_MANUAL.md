@@ -261,17 +261,17 @@ After broadcasting, `bot.py` handles mentions and replies:
 4. **Generation**: `generate_interactive_reply` disables thinking and caps output at 100 tokens; 503 errors retry up to 3 times (2 s, 4 s backoff). `INTERACTIVE_REPLY_INSTRUCTION` adds reply rules to the shared writing policy: address what the person said (no persona intros, canned thanks, or forced lessons), give a relevant supported detail, no hashtags, emojis only for a specific technical concept, under 280 characters.
 5. **Threading**: Bluesky keeps `root`/`parent` references.
 
-### Mastodon replies through Telegram
-`src/mastodon_replies.py` runs at the start of every run, including the breaking lane, so it checks about every 2 hours:
-1. **Answers first**: taps and text replies to earlier alerts are read and posted. `reply_on_mastodon` adds the author's @handle, keeps the original visibility, and never answers the same post twice.
-2. **Overdue drafts**: a public reply with no answer after `MASTODON_REPLY_WAIT_HOURS` (default `2`, `0` = never) gets the draft. With 2-hourly runs this happens roughly 2 to 4 hours after the alert.
-3. **New alerts**: up to `INTERACTION_LIMIT` (5) per run, for mentions and replies from the last 24 hours. Replies are found by walking our own posts from the last 8 days, because a reply without our @handle creates no notification. Accounts marked as bots are ignored.
+### Hybrid Mastodon replies
+`src/mastodon_replies.py` runs at the start of every run, including the breaking lane, so it checks about every 2 hours. Each run handles up to `INTERACTION_LIMIT` (5) new replies and mentions from the last 24 hours:
+- **BluBot's share**: each public reply has a `MASTODON_AUTO_REPLY_SHARE` chance (default `0.5`; `0` = never, `1` = always) of an automatic answer. `reply_on_mastodon` adds the author's @handle, keeps the original visibility, and first checks that the reply has no answer from the account yet.
+- **Your share**: the rest arrive in Telegram with the message, a draft (tap to copy), and an *Open on Mastodon* button. Post your answer on Mastodon; BluBot does not follow up on these.
+- **Private messages** always go to you, with no draft, and are not sent to Gemini.
 
-In Telegram, tap **✅ Send draft** or **⏭ Skip**, or reply to the alert with your own words (up to 500 characters including the @handle). The alert changes once the answer is processed; if it hasn't changed after the next run, answer again. Private messages show no draft, are not sent to Gemini, and are only answered in your words. The Sunday LinkedIn run clears Telegram updates and tells you if it dropped an answer.
+Replies are found by walking our own posts from the last 8 days, because a reply without our @handle creates no notification. Accounts marked as bots are ignored.
 
 **Catch-up**: Actions → *Mastodon Reply Catch-up* → set `days` (1-90). It sends alerts for unanswered replies older than 24 hours (normal runs cover newer ones) and never answers on its own.
 
-Settings: `ENABLE_INTERACTIONS` (default `true`), `ENABLE_BSKY_COMMENT_REPLIES` (`true`), `ENABLE_MASTODON_COMMENT_REPLIES` (`true`, mentions included), `MASTODON_REPLY_WAIT_HOURS` (`2`), `ENABLE_THREADS_COMMENT_REPLIES` (`false`). `MENTION_REPLY_PROB`, `COMMENT_REPLY_PROB`, `INTERACTION_LIMIT`, and `AUTO_LIKE_INTERACTIONS` (default `true`) are constants in `src/config.py`, not environment variables.
+Settings: `ENABLE_INTERACTIONS` (default `true`), `ENABLE_BSKY_COMMENT_REPLIES` (`true`), `ENABLE_MASTODON_COMMENT_REPLIES` (`true`, mentions included), `MASTODON_AUTO_REPLY_SHARE` (`0.5`), `ENABLE_THREADS_COMMENT_REPLIES` (`false`). `MENTION_REPLY_PROB`, `COMMENT_REPLY_PROB`, `INTERACTION_LIMIT`, and `AUTO_LIKE_INTERACTIONS` (default `true`) are constants in `src/config.py`, not environment variables.
 
 ---
 
@@ -357,7 +357,7 @@ Add secrets to the GitHub `production` environment (see [CI secrets](#ci-secrets
 | `ENABLE_BIO_MGMT` | Profile bio updates (default `true`) |
 | `ENABLE_INTERACTIONS` | Mention/comment processing (default `true`) |
 | `ENABLE_BSKY_COMMENT_REPLIES` / `ENABLE_MASTODON_COMMENT_REPLIES` / `ENABLE_THREADS_COMMENT_REPLIES` | Comment replies per platform (default `true` / `true` / `false`) |
-| `MASTODON_REPLY_WAIT_HOURS` | Hours before an unanswered Mastodon draft is sent (default `2`, `0` = never) |
+| `MASTODON_AUTO_REPLY_SHARE` | Share of public Mastodon replies BluBot answers itself (default `0.5`) |
 | `ENABLE_HASHTAGS_BSKY` / `_MASTODON` / `_THREADS` | Hashtags per platform (default `false` / `true` / `true`) |
 | `MAX_THREAD_PARTS` | Maximum posts per thread (default `2`) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_USER_ID` | Optional Telegram bot token and your numeric user ID |

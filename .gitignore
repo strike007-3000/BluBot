@@ -15,7 +15,6 @@ broken_feeds.json*
 .freebuff/project-id
 .venv*/
 seen_interactions.json
-pending_mastodon.json
 huggingface_test.png
 cloudflare_test.png
 pr_body.md

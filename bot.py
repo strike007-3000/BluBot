@@ -1192,8 +1192,7 @@ async def main(_retry: int = 0):
         # Prune models dynamically at startup based on API limits
         await prune_gemini_model_priority_async(genai_client)
 
-        # First, so answers tapped in Telegram are read before anything else acknowledges the updates.
-        # Runs in the breaking lane too, which makes it a check every 2 hours.
+        # Runs in the breaking lane too, which makes it a check every 2 hours
         if _retry == 0:
             await mastodon_reply_stage()
 

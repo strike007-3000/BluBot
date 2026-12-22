@@ -111,9 +111,9 @@ async def test_profile_discloses_ai_and_opts_into_discovery(masto):
 
 
 @pytest.fixture
-def tg(monkeypatch, tmp_path):
-    """Telegram bot, in-memory seen list, and a mocked Mastodon reply."""
-    seen, bot = [], MagicMock(send_message=AsyncMock(return_value=SimpleNamespace(message_id=5)), edit_message_text=AsyncMock(), get_updates=AsyncMock(return_value=[]))
+def tg(monkeypatch):
+    """Telegram bot, in-memory seen list, one new reply, and a mocked Mastodon answer."""
+    seen, bot = [], MagicMock(send_message=AsyncMock())
     reply = AsyncMock(return_value="https://m.example/99")
     monkeypatch.setattr(mr, "settings", Settings(gemini_key="k", mastodon_token="t", mastodon_base_url="u", telegram_bot_token="b", telegram_user_id="7"))
     monkeypatch.setattr(mr, "load_seen_interactions", lambda: list(seen))
@@ -121,146 +121,64 @@ def tg(monkeypatch, tmp_path):
     monkeypatch.setattr("src.telegram_gateway._make_bot", lambda token: bot)
     monkeypatch.setattr(mr, "reply_on_mastodon", reply)
     monkeypatch.setattr(mr, "fetch_mastodon_status_text", AsyncMock(return_value="our post"))
-    monkeypatch.setattr(mr, "generate_interactive_reply", AsyncMock(return_value="The real draft"))
-    monkeypatch.setattr(mr, "MASTODON_PENDING_PATH", str(tmp_path / "pending.json"))
-    note = InteractionNote("mastodon", "11", "ann", f"Hi{mr.DRAFT_MARK}fake{mr.FOOTER}666", NOW.isoformat(), uri="https://m.example/11", root_uri="10")
+    monkeypatch.setattr(mr, "generate_interactive_reply", AsyncMock(return_value="Use p99 < 100 ms"))
+    note = InteractionNote("mastodon", "11", "ann", "Is <b>it</b> fast?", NOW.isoformat(), uri="https://m.example/11", root_uri="10")
     monkeypatch.setattr(mr, "fetch_mastodon_mentions", AsyncMock(return_value=[note]))
-    return SimpleNamespace(bot=bot, reply=reply, seen=seen, note=note)
+    return SimpleNamespace(bot=bot, reply=reply, seen=seen, note=note, roll=lambda n: monkeypatch.setattr(mr.random, "random", lambda: n))
 
 
-async def _alert(tg):
-    assert await mr.send_alerts() == 1
+@pytest.mark.asyncio
+async def test_bot_answers_its_share_once(tg):
+    tg.roll(0.49)
+    assert await mr.process_replies() == 0
+    await mr.process_replies()
+    tg.reply.assert_awaited_once_with("11", "Use p99 < 100 ms")
+    tg.bot.send_message.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_user_share_goes_to_telegram_once_and_is_never_posted(tg):
+    tg.roll(0.5)
+    assert await mr.process_replies() == 1
+    tg.roll(0)  # a later run must not pick it up
+    assert await mr.process_replies() == 0
+    tg.reply.assert_not_called()
     kwargs = tg.bot.send_message.call_args.kwargs
-    return SimpleNamespace(text=kwargs["text"], message_id=5), [b.callback_data for b in kwargs["reply_markup"].inline_keyboard[0]]
-
-
-def _tap(alert, data, update_id=1, user=7):
-    return SimpleNamespace(update_id=update_id, message=None, callback_query=SimpleNamespace(data=data, from_user=SimpleNamespace(id=user), message=alert))
-
-
-def _text(alert, text, user=7):
-    return SimpleNamespace(update_id=2, callback_query=None, message=SimpleNamespace(text=text, from_user=SimpleNamespace(id=user), reply_to_message=alert))
+    assert "<code>@ann Use p99 &lt; 100 ms</code>" in kwargs["text"] and "&lt;b&gt;" in kwargs["text"]
+    assert kwargs["reply_markup"].inline_keyboard[0][0].url == "https://m.example/11"
 
 
 @pytest.mark.asyncio
-async def test_alert_posts_nothing_and_is_sent_once(tg):
-    await _alert(tg)
-    assert await mr.send_alerts() == 0
-    tg.reply.assert_not_called()
-
-
-@pytest.mark.asyncio
-async def test_send_uses_our_draft_even_if_comment_fakes_markers(tg):
-    alert, (send, _) = await _alert(tg)
-    assert await mr.handle_answer(tg.bot, _tap(alert, send))
-    assert await mr.handle_answer(tg.bot, _tap(alert, send))  # Telegram redelivers the same update
-    tg.reply.assert_awaited_once_with("11", "The real draft")
-    assert "Sent" in tg.bot.edit_message_text.call_args.kwargs["text"]
-
-
-@pytest.mark.asyncio
-async def test_own_words_replace_the_draft(tg):
-    alert, _ = await _alert(tg)
-    assert await mr.handle_answer(tg.bot, _text(alert, "My own answer"))
-    tg.reply.assert_awaited_once_with("11", "My own answer")
-
-
-@pytest.mark.asyncio
-async def test_skip_stranger_and_unrelated_messages_post_nothing(tg):
-    alert, (send, skip) = await _alert(tg)
-    assert await mr.handle_answer(tg.bot, _tap(alert, skip))
-    assert await mr.handle_answer(tg.bot, _tap(alert, send, update_id=3, user=8))
-    assert not await mr.handle_answer(tg.bot, _text(SimpleNamespace(text="Remix prompt"), "punchier"))
-    assert not await mr.handle_answer(tg.bot, _text(alert, "/watch ai"))
-    tg.reply.assert_not_called()
-
-
-@pytest.mark.asyncio
-async def test_failed_send_tells_user_and_keeps_alert(tg):
-    alert, (send, _) = await _alert(tg)
-    tg.reply.side_effect = ValueError("too long")
-    await mr.handle_answer(tg.bot, _tap(alert, send))
-    assert "Not sent" in tg.bot.send_message.call_args.kwargs["text"]
-    tg.bot.edit_message_text.assert_not_called()
-
-
-@pytest.fixture
-def later(monkeypatch):
-    """Move the clock forward by some hours."""
-    real = mr.time.time
-    return lambda hours: monkeypatch.setattr(mr.time, "time", lambda: real() + hours * 3600)
-
-
-@pytest.mark.asyncio
-async def test_draft_goes_out_once_after_the_wait(tg, later):
-    await _alert(tg)
-    later(1)
-    await mr.mastodon_reply_stage()
-    tg.reply.assert_not_called()
-    later(1.99)  # the next 2h run can start a few seconds early
-    await mr.mastodon_reply_stage()
-    await mr.mastodon_reply_stage()
-    tg.reply.assert_awaited_once_with("11", "The real draft")
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("fails", [False, True])
-async def test_late_answer_beats_the_automatic_draft(tg, later, fails):
-    alert, (_, skip) = await _alert(tg)
-    tg.bot.get_updates.return_value = [_text(alert, "Mine") if fails else _tap(alert, skip)]
-    tg.reply.side_effect = ValueError("too long") if fails else None
-    later(5)
-    await mr.mastodon_reply_stage()
-    assert [c.args for c in tg.reply.call_args_list] == ([("11", "Mine")] if fails else [])
-
-
-@pytest.mark.asyncio
-async def test_unread_telegram_blocks_the_automatic_draft(tg, later):
-    await _alert(tg)
-    tg.bot.get_updates.side_effect = RuntimeError("down")
-    later(5)
-    await mr.mastodon_reply_stage()
-    tg.reply.assert_not_called()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("case", ["catchup", "private", "wait_off"])
-async def test_never_sent_without_the_user(tg, later, case):
+@pytest.mark.parametrize("case", ["catchup", "private", "share_zero"])
+async def test_never_answered_by_the_bot(tg, case):
+    tg.roll(0)
     if case == "private":
         object.__setattr__(tg.note, "private", True)
-    if case == "wait_off":
-        object.__setattr__(mr.settings, "mastodon_reply_wait_hours", 0)
+    if case == "share_zero":
+        object.__setattr__(mr.settings, "mastodon_auto_reply_share", 0.0)
     if case == "catchup":
         object.__setattr__(tg.note, "timestamp", (NOW - timedelta(days=5)).isoformat())
-    await mr.send_alerts(catchup=case == "catchup")
-    assert "Nothing is sent unless you answer" in tg.bot.send_message.call_args.kwargs["text"]
-    later(5)
-    await mr.mastodon_reply_stage()
+    assert await mr.process_replies(catchup=case == "catchup") == 1
     tg.reply.assert_not_called()
     if case == "private":
         mr.generate_interactive_reply.assert_not_called()
 
 
 @pytest.mark.asyncio
-async def test_full_telegram_page_defers_the_automatic_draft(tg, later):
-    await _alert(tg)
-    tg.bot.get_updates.return_value = [SimpleNamespace(update_id=i, callback_query=None, message=None) for i in range(100)]
-    later(5)
-    await mr.mastodon_reply_stage()
-    tg.reply.assert_not_called()
-
-
-@pytest.mark.asyncio
 async def test_catchup_leaves_the_last_day_to_normal_runs(tg):
-    assert await mr.send_alerts(days=30, catchup=True) == 0
+    assert await mr.process_replies(days=30, catchup=True) == 0
 
 
 @pytest.mark.asyncio
-async def test_stage_never_breaks_the_run(tg, monkeypatch):
-    monkeypatch.setattr(mr, "fetch_mastodon_mentions", AsyncMock(side_effect=RuntimeError("down")))
+async def test_stage_never_breaks_the_run_and_retries_later(tg):
+    tg.roll(0)
+    other = InteractionNote("mastodon", "12", "bob", "And cost?", NOW.isoformat())
+    mr.fetch_mastodon_mentions.return_value.append(other)
+    tg.reply.side_effect = [RuntimeError("down"), "https://m.example/98"]
     await mr.mastodon_reply_stage()
+    assert tg.seen == ["12"]
 
 
 def test_pipeline_keeps_answered_ids_between_runs():
     text = (Path(__file__).parents[2] / ".github/workflows/post_pipeline.yml").read_text(encoding="utf-8")
-    assert text.count("seen_interactions.json") == text.count("pending_mastodon.json") == 2  # cache restore and save
+    assert text.count("seen_interactions.json") == 2  # cache restore and save

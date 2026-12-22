@@ -14,7 +14,6 @@ SESSION_FILE_PATH = os.path.join(BASE_DIR, "bluesky_session.txt")
 STATUS_FILE_PATH = os.path.join(BASE_DIR, "STATUS.md")
 VANGUARD_STATE_PATH = os.path.join(BASE_DIR, "broken_feeds.json")
 INTERACTIONS_STATE_PATH = os.path.join(BASE_DIR, "seen_interactions.json")
-MASTODON_PENDING_PATH = os.path.join(BASE_DIR, "pending_mastodon.json")
 PENDING_TOPIC_FILE_PATH = os.path.join(BASE_DIR, "pending_topic.json")
 HF_MODELS_API_URL = "https://huggingface.co/api/models"
 GITHUB_SEARCH_REPOS_URL = "https://api.github.com/search/repositories"

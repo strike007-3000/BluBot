@@ -57,7 +57,7 @@ See [STATUS.md](STATUS.md) for live telemetry and broadcaster status.
     - **Manual Run "Intercept"**: Automatically detects manual `workflow_dispatch` runs and labels them as **"(Intercept)"**, shifting the AI into an urgent, ad-hoc reporting mode.
 - **💬 Interaction Engine**:
     - **Configurable Comments & Replies**: Platforms can have comments/replies toggled independently (Bluesky/Mastodon `true`, Threads `false` by default).
-    - **Mastodon Replies via Telegram**: Each reply arrives with a draft to send, replace with your own words, or skip. Public replies you don't answer get the draft after about 2 hours; private messages and catch-up alerts never do.
+    - **Hybrid Mastodon Replies**: BluBot answers a random share of public replies. The rest arrive in Telegram with a draft to copy and a link, so you can answer on Mastodon yourself. Private messages and catch-up alerts always go to you.
     - **24-Hour Lookback Filters**: Strict timestamp boundaries filter out notifications/comments older than 24 hours to prevent scanning entire profile histories.
     - **Token Optimization**: Disables thinking models and imposes a hard limit of `100` max output tokens for replies to minimize latency and token overhead.
     - **Conversational Quality**: Replies address the actual comment as a peer, without persona introductions, canned thanks, hashtags, or forced broader lessons.
@@ -130,8 +130,8 @@ Standard API Access (See [WIKI](docs/WIKI_MANUAL.md)).
 | `GIST_TOKEN` | No | (Optional) GitHub PAT with `gist` scope |
 | `GITHUB_TOKEN` | No | (Optional) GitHub Token (PAT or automatic Actions `${{ secrets.GITHUB_TOKEN }}`) for higher REST API limits (1,000 req/hr) when fetching fast-rising repositories |
 | `ENABLE_BSKY_COMMENT_REPLIES` | No | (Optional) Enable/disable replying to comments on Bluesky (default: `true`) |
-| `ENABLE_MASTODON_COMMENT_REPLIES` | No | (Optional) Send Mastodon replies and mentions to Telegram for an answer (default: `true`; needs Telegram) |
-| `MASTODON_REPLY_WAIT_HOURS` | No | (Optional) Hours before an unanswered Mastodon draft is sent automatically (default: `2`; `0` = never) |
+| `ENABLE_MASTODON_COMMENT_REPLIES` | No | (Optional) Handle Mastodon replies and mentions (default: `true`; needs Telegram) |
+| `MASTODON_AUTO_REPLY_SHARE` | No | (Optional) Share of public Mastodon replies BluBot answers itself, `0`-`1` (default: `0.5`; the rest go to Telegram) |
 | `ENABLE_THREADS_COMMENT_REPLIES` | No | (Optional) Enable/disable replying to comments on Threads (default: `false`) |
 | `TELEGRAM_BOT_TOKEN` | No | (Optional) Your Telegram Bot API Token (supports commands: `/topic`, `/curate`, `/news`, `/watch`, `/unwatch`, `/watches`, `/brief`, `/threads_refreshed`). See [Telegram Command Reference](#-telegram-command-reference) below. |
 | `TELEGRAM_USER_ID` | No | (Optional) Your numeric Telegram User ID (for authentication) |

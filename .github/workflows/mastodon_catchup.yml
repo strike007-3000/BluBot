@@ -1,7 +1,6 @@
 name: Mastodon Reply Catch-up
 
 # Manual only. Sends one Telegram alert (with a draft) per unanswered reply; it never posts to Mastodon.
-# Answers are picked up by the next bot run.
 on:
   workflow_dispatch:
     inputs:

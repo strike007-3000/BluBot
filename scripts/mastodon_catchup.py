@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.mastodon_replies import send_alerts
+from src.mastodon_replies import process_replies
 from src.settings import settings
 
 MAX_DAYS = 90
@@ -21,7 +21,7 @@ def main() -> None:
         parser.error(f"--days must be 1-{MAX_DAYS}")
     if not (settings.mastodon_token and settings.mastodon_base_url and settings.telegram_bot_token and settings.telegram_user_id):
         parser.error("Mastodon and Telegram credentials are required")
-    print(f"{asyncio.run(send_alerts(days, catchup=True, limit=50))} alerts sent to Telegram.")
+    print(f"{asyncio.run(process_replies(days, catchup=True, limit=50))} alerts sent to Telegram.")
 
 
 if __name__ == "__main__":
