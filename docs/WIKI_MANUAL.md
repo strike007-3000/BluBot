@@ -269,7 +269,7 @@ After broadcasting, `bot.py` handles mentions and replies:
 
 In Telegram, tap **✅ Send draft** or **⏭ Skip**, or reply to the alert with your own words (up to 500 characters including the @handle). The alert changes once the answer is processed; if it hasn't changed after the next run, answer again. Private messages show no draft, are not sent to Gemini, and are only answered in your words. The Sunday LinkedIn run clears Telegram updates and tells you if it dropped an answer.
 
-**Catch-up**: Actions → *Mastodon Reply Catch-up* → set `days` (1-90). It sends alerts for older unanswered replies and never answers on its own.
+**Catch-up**: Actions → *Mastodon Reply Catch-up* → set `days` (1-90). It sends alerts for unanswered replies older than 24 hours (normal runs cover newer ones) and never answers on its own.
 
 Settings: `ENABLE_INTERACTIONS` (default `true`), `ENABLE_BSKY_COMMENT_REPLIES` (`true`), `ENABLE_MASTODON_COMMENT_REPLIES` (`true`, mentions included), `MASTODON_REPLY_WAIT_HOURS` (`2`), `ENABLE_THREADS_COMMENT_REPLIES` (`false`). `MENTION_REPLY_PROB`, `COMMENT_REPLY_PROB`, `INTERACTION_LIMIT`, and `AUTO_LIKE_INTERACTIONS` (default `true`) are constants in `src/config.py`, not environment variables.
 

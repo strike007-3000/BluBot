@@ -7,6 +7,7 @@ Private messages and catch-up alerts never do.
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
@@ -57,7 +58,12 @@ async def send_alerts(days: int = 1, catchup: bool = False, limit: int = INTERAC
     """Send one Telegram alert per unanswered Mastodon reply; returns how many were sent."""
     from src.telegram_gateway import _make_bot
     seen = load_seen_interactions()
-    notes = [n for n in await fetch_mastodon_mentions(days) if catchup or n.id not in seen]
+    notes = await fetch_mastodon_mentions(days)
+    if catchup:  # normal runs own the last 24h; alerting here too would let them auto-send a skipped draft
+        cutoff = datetime.now(timezone.utc) - timedelta(days=1)
+        notes = [n for n in notes if datetime.fromisoformat(n.timestamp) < cutoff]
+    else:
+        notes = [n for n in notes if n.id not in seen]
     SafeLogger.info(f"Mastodon: {len(notes)} unanswered replies to review.")
     if not notes:
         return 0
@@ -167,9 +173,11 @@ async def mastodon_reply_stage() -> None:
     try:
         bot = _make_bot(settings.telegram_bot_token)
         # No offset: updates stay queued for the /topic check that runs next
-        for update in await bot.get_updates(limit=100):
+        updates = await bot.get_updates(limit=100)
+        for update in updates:
             await handle_answer(bot, update)
-        await send_overdue_drafts(bot)
+        if len(updates) < 100:  # a full page may hide a later Skip, so leave the drafts for another run
+            await send_overdue_drafts(bot)
         await send_alerts()
     except Exception as e:
         SafeLogger.warn(f"Mastodon reply stage failed: {type(e).__name__}: {e}")

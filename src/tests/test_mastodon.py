@@ -230,6 +230,8 @@ async def test_never_sent_without_the_user(tg, later, case):
         object.__setattr__(tg.note, "private", True)
     if case == "wait_off":
         object.__setattr__(mr.settings, "mastodon_reply_wait_hours", 0)
+    if case == "catchup":
+        object.__setattr__(tg.note, "timestamp", (NOW - timedelta(days=5)).isoformat())
     await mr.send_alerts(catchup=case == "catchup")
     assert "Nothing is sent unless you answer" in tg.bot.send_message.call_args.kwargs["text"]
     later(5)
@@ -237,6 +239,20 @@ async def test_never_sent_without_the_user(tg, later, case):
     tg.reply.assert_not_called()
     if case == "private":
         mr.generate_interactive_reply.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_full_telegram_page_defers_the_automatic_draft(tg, later):
+    await _alert(tg)
+    tg.bot.get_updates.return_value = [SimpleNamespace(update_id=i, callback_query=None, message=None) for i in range(100)]
+    later(5)
+    await mr.mastodon_reply_stage()
+    tg.reply.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_catchup_leaves_the_last_day_to_normal_runs(tg):
+    assert await mr.send_alerts(days=30, catchup=True) == 0
 
 
 @pytest.mark.asyncio
