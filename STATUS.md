@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-23 | 🚀 Morning Intelligence (Intercept) (OpenAI's Safety Cases for Research Workloads) |
+| **Broadcaster** | Operational | 2026-12-23 | 🔍 Afternoon Deep Dive (Intercept) (Zuora agent optimization loop with Amazon Bedrock AgentCore and Amazon SageMaker AI) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
