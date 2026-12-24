@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-24 | 🚀 Morning Intelligence (Intercept) (v0.40.26) |
+| **Broadcaster** | Operational | 2026-12-24 | 🔍 Midday Briefing (Intercept) (Small Language Models as Autonomous Operational Agents) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
