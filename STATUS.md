@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-24 | 🔍 Evening Synthesis (Intercept) (Running Qwen4-35B-A3B and Meta Glimmer 1.5 on the Apple iMac M6 24GB) |
+| **Broadcaster** | Operational | 2026-12-25 | 🚀 Morning Intelligence (Intercept) (Rabbit R1 OS3 Software Overhaul) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
