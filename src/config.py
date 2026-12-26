@@ -193,30 +193,30 @@ CORE_SIGNAL_KEYWORDS = [
 
 HIGH_SIGNAL_KEYWORDS = [
     "agentic",
-    "reasoning",
     "speculative decoding",
-    "multimodal",
-    "distillation",
+    "frontier model",
     "open weights",
-    "on-policy distillation",
-    "token-efficient",
     "mixture-of-experts",
-    "benchmark",
+    "reasoning",
+    "guardrails",
+    "fine-tuning",
+    "distillation",
     "agent harness",
-    "reinforcement learning"
+    "tokenization",
+    "benchmark"
 ]
 
 MOMENTUM_PRODUCTS = [
-    "gemini titanium",
-    "claude conjectures",
+    "gpt-6.3 astra",
+    "gemini live 1",
+    "claude opus 5.6",
+    "claude sonnet 5.6",
     "mistral 5",
-    "glm-5.4",
-    "nvidia nemotron 3.5",
+    "qwen4",
+    "embeddinggemma",
     "kimi k3.1 pro",
-    "molmoweb2",
-    "gemma 4",
-    "step 5",
-    "qwen4"
+    "nemotron 3.5 super vl",
+    "gemma 4 12b"
 ]
 
 # Weighting Matrix (retained/updated)
