@@ -2,7 +2,7 @@
 # Use 'uv pip compile requirements.in --python-version 3.13 --generate-hashes --no-annotate --output-file requirements.txt'
 # to generate the Python 3.13 runtime lockfile.
 
-atproto>=0.0.75
+atproto>=0.0.76
 google-genai>=3.11.1
 feedparser>=6.0.14
 python-dotenv>=1.2.4
@@ -15,7 +15,7 @@ python-telegram-bot[ext]>=21.0
 
 # Security Hardening (Specific Transitive Pins)
 # atproto 0.0.71 supports cryptography <51; 50.0.0 fixes the active advisories.
-cryptography>=50.0.0,<51
+cryptography>=51.0.1,<52
 urllib3==2.8.1
 anyio==4.16.0
 zipp==4.1.2
