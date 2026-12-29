@@ -4,10 +4,10 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-29 | 🚀 Morning Intelligence (Intercept) (llama.cpp MiniCPM-o 5.5 Support) |
+| **Broadcaster** | Operational | 2026-12-29 | 🔍 Midday Briefing (Intercept) (inclusionAI/Ling-3.3-flash) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
-**Engagement (7d):** 17 posts · 14 likes · 1 reposts · 3 replies  
-Top: Is It Still Worth Learning to Code in the Age of AI? (5❤ 0🔁 1💬)
+**Engagement (7d):** 16 posts · 8 likes · 1 reposts · 2 replies  
+Top: Even top AI agents still miss nearly a third of everyday tas (2❤ 1🔁 0💬)
 <!-- ENGAGEMENT:END -->
