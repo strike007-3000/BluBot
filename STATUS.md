@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-31 | 🔍 Midday Briefing (Intercept) (Meta's Louisiana Data Center and Tech Energy Infrastructure) |
+| **Broadcaster** | Operational | 2026-12-31 | 🔍 Afternoon Deep Dive (Intercept) (llama.cpp v1.3.0 and ggml v1.4.0 Release) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
