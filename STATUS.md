@@ -4,7 +4,7 @@ Live status updates from the AI news curation engine.
 
 | Component | Status | Last Run | Mode |
 |:---|:---|:---|:---|
-| **Broadcaster** | Operational | 2026-12-31 | 🔍 Afternoon Deep Dive (Intercept) (llama.cpp v1.3.0 and ggml v1.4.0 Release) |
+| **Broadcaster** | Operational | 2027-01-01 | 🚀 Morning Intelligence (Intercept) (Grok 5 and River-1-Base) |
 | **Signal Strength** | Elite (Natural) | -- | -- |
 
 <!-- ENGAGEMENT:START -->
